@@ -6,9 +6,9 @@ Formbar is a classroom management tool that allows students rich and automated i
 **Login and Logout:**
 When logging in to the Formbar, the user will be sent to a screen with three different options. Log In, New Account, and Use as Guest.
 
-- Log In and Change Password
+- Log In
 
-This option shows two boxes to input you username and password to log into the Formbar. If you have forgotten your password, you can request a password change which can be seen and confirmed by a teacher in the Teacher Control Panel.
+This option shows two boxes to input you username and password to log into the Formbar.
 
 - New Account
 
@@ -16,10 +16,6 @@ Like the Log In page, the New Account page has two text boxes where you can inpu
 
 - Use as Guest
 Unlike normal users, guests do not require a password. All you need to do is enter a name and press the "Go" button underneath the text box to enter the Formbar as a guest account.
-
-- Log Out
-
-To log out of the Formbar, click the URL bar and type "/logout" in front of the IP address. You will be sent back to the Log In page once you have logged out.
 
 **Students:**
 
