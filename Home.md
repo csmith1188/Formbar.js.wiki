@@ -27,7 +27,7 @@ The Thumbs option gives students three different responses to the teacher's ques
 _(This option only works if Thumbs mode is selected in the Teacher Control Panel.)_
 
 _**Essay:**_
-Using the Thumbspanel, students can submit a written respose to the teacher in a small textbox. After submitting, the teacher can view the responses made by students in the Teacher Control Panel.
+Using the Thumbspanel, students can submit a written response to the teacher in a small textbox. After submitting, the teacher can view the responses made by students in the Teacher Control Panel.
 _(This option only works if Essay mode is selected in the Teacher Control Panel.)_
 
 - Chat (/chat)
@@ -39,3 +39,5 @@ If students are having a problem with work, or they need assistance with somethi
 
 If students need to take a break to go to the bathroom, they can select the "Request Bathroom Break" option and request one from the teacher. After the teacher accepts it, students will be excluded until their break is ended by them or the teacher. While the student is excluded, the student will not be able to participate in surveys or use other features. This option can also be accessed through the Thumbspanel.
 
+- Virtual Bar
+The virtual bar allows for the use of the formbar without the LEDs, and allows teacher to easily access the formbar lessons while being up to terms with the students. This allows for better communication, as well as control from the teachers end, seeing which students co-operate, and who doesn't. 
