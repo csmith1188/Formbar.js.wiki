@@ -19,25 +19,12 @@ Unlike normal users, guests do not require a password. All you need to do is ent
 
 **Students:**
 
-- Thumbspanel (/tutd)
-The Thumbspanel, as stated above, accesses a LED light bar or online virtual bar to display a set of multiple selections. Depending of which mode the teacher sets the Thumbspanel to, the students can submit three different types of responses.
-
-**_Thumbs:_**
-The Thumbs option gives students three different responses to the teacher's question, Up, Down and Wiggle. Students are able to change or remove their choice at any time.
-_(This option only works if Thumbs mode is selected in the Teacher Control Panel.)_
-
-_**Essay:**_
-Using the Thumbspanel, students can submit a written response to the teacher in a small textbox. After submitting, the teacher can view the responses made by students in the Teacher Control Panel.
-_(This option only works if Essay mode is selected in the Teacher Control Panel.)_
+- Polls (/poll)
+Polls are used to take responses from students and use different letters to allocate said responses. Polls can also take a text based response alongside a letter. This allows not only from student teacher interaction, it allows allows students to be fully anonymous to their classmates when saying their response.
 
 - Chat (/chat)
 
-The Chat feature allows students to interact with each other through messages. The chat also logs whenever a student joins or leaves the chat, notifies others to join a Fighter match, and shows if a message has been deleted. Users can also hover over others' names and view their profiles. The teacher can remove permissions to talk in the chatroom or delete all sent messages through the Control Panel.
-
-- Help! and Request Bathroom Break (/help and /break)
-If students are having a problem with work, or they need assistance with something, they can write a response to the teacher and submit it through the "Help" option. Once they have submitted their ticket, a sound will notify the teacher, and they can view the message through the Teacher Control Panel. This option can also be accessed through the Thumbspanel.
-
-If students need to take a break to go to the bathroom, they can select the "Request Bathroom Break" option and request one from the teacher. After the teacher accepts it, students will be excluded until their break is ended by them or the teacher. While the student is excluded, the student will not be able to participate in surveys or use other features. This option can also be accessed through the Thumbspanel.
+The Chat feature allows students to interact with each other through messages. It can be useful for class-wide collaboration with disrupting the natural flow of the class.
 
 - Virtual Bar
 
