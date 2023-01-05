@@ -31,7 +31,7 @@ The Chat feature allows students to interact with each other through messages. I
 
 The virtual bar allows for the use of the formbar without the LEDs, and allows teacher to easily access the formbar lessons while being up to terms with the students. This allows for better communication, as well as control from the teachers end, seeing which students co-operate, and who doesn't.
 
-**Teachers**
+**Teachers:**
 
 -Control Panel (/controlpanel)
 
