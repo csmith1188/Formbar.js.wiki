@@ -20,6 +20,7 @@ Unlike normal users, guests do not require a password. All you need to do is ent
 **Students:**
 
 - Polls (/poll)
+
 Polls are used to take responses from students and use different letters to allocate said responses. Polls can also take a text based response alongside a letter. This allows not only from student teacher interaction, it allows allows students to be fully anonymous to their classmates when saying their response.
 
 - Chat (/chat)
