@@ -36,3 +36,16 @@ The virtual bar allows for the use of the formbar without the LEDs, and allows t
 -Control Panel (/controlpanel)
 
 The control panel is used as a way to start polls and manage student permissions. As time goes on teachers will gain more features to improve their and the student's classroom experience.  
+
+###New Class Creation
+
+**Creating a Class**
+
+-/createclass
+
+Creating a class involves the use of our database to store class data and create a class object. We use this class object to store the data of each classroom as it's own entity. This will allow the formbar website to be used in multiple classrooms around the globe.
+
+**Choosing a class as a student**
+-/selectclass
+
+ By just entering your classes' name you will be able to join it, eventually we will add a way to verify if you're supposed to be in that class, via a class key. 
