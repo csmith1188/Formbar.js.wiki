@@ -33,7 +33,7 @@ The virtual bar allows for the use of the formbar without the LEDs, and allows t
 
 **Teachers:**
 
--Control Panel (/controlpanel)
+- Control Panel (/controlpanel)
 
 The control panel is used as a way to start polls and manage student permissions. As time goes on teachers will gain more features to improve their and the student's classroom experience.  
 
