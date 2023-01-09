@@ -41,11 +41,11 @@ The control panel is used as a way to start polls and manage student permissions
 
 **Creating a Class**
 
--/createclass
+- /createclass
 
 Creating a class involves the use of our database to store class data and create a class object. We use this class object to store the data of each classroom as it's own entity. This will allow the formbar website to be used in multiple classrooms around the globe.
 
 **Choosing a class as a student**
--/selectclass
+- /selectclass
 
  By just entering your classes' name you will be able to join it, eventually we will add a way to verify if you're supposed to be in that class, via a class key. 
