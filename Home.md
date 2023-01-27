@@ -8,20 +8,17 @@ When logging in to the Formbar, the user will be sent to a screen with three dif
 
 - Log In
 
-This option shows two boxes to input you username and password to log into the Formbar.
+This option shows two boxes to input your username and password to log into the Formbar. 
 
 - New Account
 
-Like the Log In page, the New Account page has two text boxes where you can input your username and password. After you have chosen them, you can click "Create Account" and be registered onto the Formbar.
-
-- Use as Guest
-Unlike normal users, guests do not require a password. All you need to do is enter a name and press the "Go" button underneath the text box to enter the Formbar as a guest account.
+Like the Log In page, the New Account page has two text boxes where you can input your username and password. After you have chosen them, you can click "Create Account" and be registered onto the Formbar. 
 
 **Students:**
 
 - Polls (/poll)
 
-Polls are used to take responses from students and use different letters to allocate said responses. Polls can also take a text based response alongside a letter. This allows not only from student teacher interaction, it allows allows students to be fully anonymous to their classmates when saying their response.
+Polls are used to take responses from students and use different letters to allocate said responses. Polls can also take a text based response alongside a letter. This allows not only from student teacher interaction, it allows allows students to be fully anonymous to their classmates when saying their response. It also can take up to 26 different letters as a response which is initialized by the teacher.
 
 - Chat (/chat)
 
@@ -37,15 +34,21 @@ The virtual bar allows for the use of the formbar without the LEDs, and allows t
 
 The control panel is used as a way to start polls and manage student permissions. As time goes on teachers will gain more features to improve their and the student's classroom experience.  
 
-###New Class Creation
+Each class has a class code which is a four digit key provided at the top of the control panel page. This is used for students who are to join the class on the /selectclass page.
+
+**Starting a Poll**
+
+When you start a poll you are able to select the number of responses it will take, if it will take a text response alongside these, and the prompt which will inform students of the question at hand.
+
+### New Class Creation
 
 **Creating a Class**
 
 - /createclass
 
-Creating a class involves the use of our database to store class data and create a class object. We use this class object to store the data of each classroom as it's own entity. This will allow the formbar website to be used in multiple classrooms around the globe.
+Creating a class involves the use of our database to store class data and create a class object. We use this class object to store the data of each classroom as it's own entity. This will allow the formbar website to be used in multiple classrooms around the globe. 
 
 **Choosing a class as a student**
 - /selectclass
 
- By just entering your classes' name you will be able to join it, eventually we will add a way to verify if you're supposed to be in that class, via a class key. 
+ By just selecting your classes' name and entering the key provided by the teacher, you will be able to join it.
