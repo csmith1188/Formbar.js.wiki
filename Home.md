@@ -40,6 +40,8 @@ Each class has a class code which is a four digit key provided at the top of the
 
 When you start a poll you are able to select the number of responses it will take, if it will take a text response alongside these, and the prompt which will inform students of the question at hand.
 
+### Class Setup
+
 #### New Class Creation
 
 - /createclass
