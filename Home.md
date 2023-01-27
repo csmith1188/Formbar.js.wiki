@@ -46,7 +46,7 @@ When you start a poll you are able to select the number of responses it will tak
 
 Creating a class involves the use of our database to store class data and create a class object. We use this class object to store the data of each classroom as it's own entity. This will allow the formbar website to be used in multiple classrooms around the globe. 
 
-#### Choosing a class as a student
+#### Joining a Class
 - /selectclass
 
  By just selecting your classes' name and entering the key provided by the teacher, you will be able to join it.
