@@ -1,5 +1,5 @@
 # Formbar.js
-Formbar is a classroom management tool that allows students rich and automated interaction. The core of the Formbar is access to a LED light bar or online virtual bar where information about the class can be displayed. This is normally the answer to a teacher prompt, be it Good/Bad/Neutral, one of four selections, or a short essay.
+Formbar is a classroom management tool that allows students rich and automated interaction. The core of the Formbar is access to a LED light bar or online virtual bar where information about the class can be displayed. This is normally the answer to a teacher prompt, such as a text response to a question, or a survey like poll with a multitude of possible responses. There's also a multitude of classroom management features to make teaching as fun and easy as possible.
 
 ## Features
 
@@ -42,6 +42,14 @@ Each class has a class code which is a four digit key provided at the top of the
 
 When you start a poll you are able to select the number of responses it will take, if it will take a text response alongside these, and the prompt which will inform students of the question at hand.
 
+By hitting the labeled "Change Question Names" button you will be prompted with a text box for each response you want. Leaving these blank will result in them being generic letters, but you can use this to have far more insightful responses to a problem. 
+
+**Help Tickets**
+
+Under the help tickets tab of the control panel you can see a list of calls for help from students. It displays an (optional) reason, the person who sent it, and the time it was sent.
+
+These can be used to avoid the hassle of looking for raised hands, or for seeing which students "raised their hand" first.
+
 **Starting A Lesson**
 
 Under the Start A Lesson tab of the control panel you'll be met with a text box. In there you can input anything in CSV format to be displayed at */lesson*. 
@@ -49,6 +57,12 @@ Under the Start A Lesson tab of the control panel you'll be met with a text box.
 The format is *"header, 1, 2, 3, 4, etc..."* after a line break a new section will be created, you can enter as much content as you want, every comma will create a new line in the lesson display.
 
 From the /lesson page the lesson you submitted will be visible to everyone in your class.
+
+**Filters and Sorts**
+
+The check boxes present throughout the control panel are a series of filters and sorts. These can be used to filter through and or sort students via specific parameters which you can see next to the check box. 
+
+
 
 ***
 
@@ -85,4 +99,4 @@ Creating a class involves the use of our database to store class data and create
 #### Joining a Class
 - /selectclass
 
- By just selecting your classes' name and entering the key provided by the teacher, you will be able to join it.
+ Every class has a code which can be shared by the teacher (accessed via the control panel) all a student needs is that code to enter a class.
