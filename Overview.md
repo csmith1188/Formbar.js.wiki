@@ -38,7 +38,7 @@ The control panel is used as a way to start polls and manage student permissions
 
 Each class has a class code which is a four digit key provided at the top of the control panel page. This is used for students who are to join the class on the /selectclass page.
 
-_**Starting a Poll**_
+**Starting a Poll**
 
 When you start a poll you are able to select the number of responses it will take, if it will take a text response alongside these, and the prompt which will inform students of the question at hand.
 
