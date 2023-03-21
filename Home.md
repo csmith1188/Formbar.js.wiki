@@ -1,6 +1,8 @@
 # Formbar.js
 Formbar is a classroom management tool that allows students rich and automated interaction. The core of the Formbar is access to a LED light bar or online virtual bar where information about the class can be displayed. This is normally the answer to a teacher prompt, be it Good/Bad/Neutral, one of four selections, or a short essay.
 
+***
+
 ## Features
 
 **Login and Logout:**
@@ -28,6 +30,8 @@ The Chat feature allows students to interact with each other through messages. I
 
 The virtual bar allows for the use of the formbar without the LEDs, and allows teacher to easily access the formbar lessons while being up to terms with the students. This allows for better communication, as well as control from the teachers end, seeing which students co-operate, and who doesn't.
 
+***
+
 ### Teachers
 
 - Control Panel (/controlpanel)
@@ -39,6 +43,16 @@ Each class has a class code which is a four digit key provided at the top of the
 **Starting a Poll**
 
 When you start a poll you are able to select the number of responses it will take, if it will take a text response alongside these, and the prompt which will inform students of the question at hand.
+
+**Starting A Lesson**
+
+Under the Start A Lesson tab of the control panel you'll be met with a text box. In there you can input anything in CSV format to be displayed at */lesson*. 
+
+The format is *"header, 1, 2, 3, 4, etc..."* after a line break a new section will be created, you can enter as much content as you want, every comma will create a new line in the lesson display.
+
+From the /lesson page the lesson you submitted will be visible to everyone in your class.
+
+***
 
 ### Class Setup
 
