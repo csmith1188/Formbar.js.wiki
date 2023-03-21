@@ -1,8 +1,6 @@
 # Formbar.js
 Formbar is a classroom management tool that allows students rich and automated interaction. The core of the Formbar is access to a LED light bar or online virtual bar where information about the class can be displayed. This is normally the answer to a teacher prompt, be it Good/Bad/Neutral, one of four selections, or a short essay.
 
-***
-
 ## Features
 
 **Login and Logout:**
@@ -51,6 +49,28 @@ Under the Start A Lesson tab of the control panel you'll be met with a text box.
 The format is *"header, 1, 2, 3, 4, etc..."* after a line break a new section will be created, you can enter as much content as you want, every comma will create a new line in the lesson display.
 
 From the /lesson page the lesson you submitted will be visible to everyone in your class.
+
+***
+
+### Quizzes
+
+## Making a Quiz (Teachers only)
+
+In */makeQuiz* or from the *Create A Quiz* button on the home page you will be met with a text box. In this text box you can create a quiz from csv data. There is also a number box for setting the maximum score you can earn on the quiz.
+
+The format for this csv data is [question, correct answer index, answer1, answer2, answer3, etc...] you can include any answer and the index will always start at 1 as opposed to 0 for maximum usability. 
+
+## Taking the Quiz
+
+Under /quiz you will be a met with a list of all the questions, in this list you can select a number of answers corresponding to each question. 
+
+Once you take the quiz you will see your score upon hitting the submit button. 
+
+##Other Quiz Features 
+
+Using the query parameter on */quiz*, *?question=random*, you will receive a random question from the quiz.
+
+You can also enter the index of a question using *?question=(index of question)* this will return the question of the index you entered. (Ex: *?question=0* will return the first question of the quiz)
 
 ***
 
