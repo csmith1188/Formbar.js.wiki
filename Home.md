@@ -52,9 +52,7 @@ These can be used to avoid the hassle of looking for raised hands, or for seeing
 
 **Starting A Lesson**
 
-Under the Start A Lesson tab of the control panel you'll be met with a text box. In there you can input anything in CSV format to be displayed at */lesson*. 
-
-The format is *"header, 1, 2, 3, 4, etc..."* after a line break a new section will be created, you can enter as much content as you want, every comma will create a new line in the lesson display.
+Under the Start A Lesson tab of the control panel you'll be able to submit your excel spreadsheet. This should use the provided template as a base.
 
 From the /lesson page the lesson you submitted will be visible to everyone in your class.
 
@@ -70,9 +68,7 @@ The check boxes present throughout the control panel are a series of filters and
 
 **Making a Quiz (Teachers only)**
 
-In */makeQuiz* or from the *Create A Quiz* button on the home page you will be met with a text box. In this text box you can create a quiz from csv data. There is also a number box for setting the maximum score you can earn on the quiz.
-
-The format for this csv data is [question, correct answer index, answer1, answer2, answer3, etc...] you can include any answer and the index will always start at 1 as opposed to 0 for maximum usability. 
+When you submit a quiz using your spread sheet you should use the provided format for each question.
 
 **Taking the Quiz**
 
