@@ -2,7 +2,7 @@
 ## Add to your Program
 ### Overview
 1. You will need three endpoints
-    * Login
+*     Login
     * Token Receiver
     * Logged In
 
