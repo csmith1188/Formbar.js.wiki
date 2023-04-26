@@ -15,5 +15,5 @@ To import to javascript file
 
 ### Setting up secret token with dotenv
 Create a new file named .env  
-Inside add `TOKEN_SECRET=`OURKEY`
+Inside add `TOKEN_SECRET=<OURKEY>`
 
