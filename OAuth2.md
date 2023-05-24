@@ -17,7 +17,7 @@ To fund your specific key advance to the /apikey endpoint of formbar. The key sh
 
 ### Oauth2 Login
 A typical oauth2 request would look like this:  
-`http://{formbar address}/oauth/login?redurl={redirect url (the place of return from formbar)}&api={apikey}`
+`http://{formbar address}/oauth/login?redurl={redirect url (the place of return from formbar)}&api={apikey}`  
 You need the formbar address and add the /oauth/login to access the service. You will also need to have an endpoint setup to receive the data. Lastly, you need the API key given from formbar.
 
 
