@@ -64,11 +64,15 @@ By hitting the labeled "Change Question Names" button you will be prompted with 
 
 **Help Tickets**
 
-
+When a student submits a help ticket it will appear next to their name, this shows the time it was sent, and the reason, as well as an option to delete the ticket.
 
 **Starting A Lesson**
 
-Under the Start A Lesson tab of the control panel you'll be able to submit your excel spreadsheet. This should use the provided template as a base. 
+Under the Start A Lesson tab of the control panel you'll be able to submit your excel spreadsheet. This should use the provided template as a base.
+
+**Student Panel Modes** 
+
+These modes correspond with each major activity in the Student Panel. You can view what each mode does in the Student section of this wiki. 
 
 **Filters and Sorts**
 
