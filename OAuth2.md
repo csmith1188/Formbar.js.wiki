@@ -22,6 +22,6 @@ You need the formbar address and add the /oauth/login to access the service. You
 
 ### Return Login
 The oauth2 service will take the login information from the user and verify if the user has an account. It will sign a token with three values. The values are username, permissions, and lastly the expire time.  
-In order to access said information, you will need the jwt module.
+In order to access said information, you will need the jwt module. Access the url parameters returned to you. It will be a token. The parameter name will be token. With this token you will use the jwt module to decode it and receive the information. 
 
 
