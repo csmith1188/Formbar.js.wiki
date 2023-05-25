@@ -25,7 +25,7 @@ The oauth2 service will take the login information from the user and verify if t
 In order to access said information, you will need the jwt module. Access the url parameters returned to you. It will be a token. The parameter name will be token. With this token you will use the jwt module to decode it and receive the information.  
 `data = jwt.decode(token, {apikey})`  
 Data will look like the following:  
-`{username: {username}, permissions: {user permissions}, exp: {token expire time}`  
+`{username: {username}, permissions: {user permissions}, exp: {token expire time}}`  
 To access that just set it to a variable and use like an object.
 
 
