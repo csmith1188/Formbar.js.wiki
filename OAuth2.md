@@ -1,9 +1,12 @@
 # Uses
 ## Add to your Program
 ### Overview
-* You will need three endpoints
-* A module (JWT)
-* jsonwebtoken
+You will need to:
+* Import 1 module (JSONWebToken),
+* Assign an Auth URL (Decided by main server in Formbar.js)
+* Create a function that checks if the user is authenticated
+* Make a Homepage that uses the authentication function
+* Make a Login page that checks for a token for further user authentication
 
 ### Installing Packages
 To install to node application                     
@@ -11,21 +14,32 @@ To install to node application
 To import to javascript file  
 `const jwt = require('jsonwebtoken');`  
 
-### API Token
-Everyone who creates an account will get an API token. That token can be used to connect with formbar to make plugin applications. It also allows you to connect to our oauth2 authentication service.  
-To fund your specific key advance to the /apikey endpoint of formbar. The key should be stated there. Copy that and secure that token any way possible within your application. Every time you use our oauth2 service you will need to send that token.
+### Authentication URL
+The authentication URL is wherever you'd like to redirect to for verification/authentication. In this case, for Formbar.js, the URL would be something like this: 'http://127.0.0.1:420/oauth'. This authentication system can be used when creating a plugin (which is the recommended
+usage of this API), you'd want to set AUTH_URL to whatever your plugin is for in order for it to authenticate the user in both the plugin and
+the server. Example code:
+`const AUTH_URL = 'http://127.0.0.1:420/oauth';`
 
-### Request Login
-A typical oauth2 request would look like this:  
-`http://{formbar address}/oauth/login?redurl={redirect url (the place of return from formbar)}&api={apikey}`  
-You need the formbar address and add the /oauth/login to access the service. You will also need to have an endpoint setup to receive the data. Lastly, you need the API key given from formbar.
+### Authentication Function
+This authenticates the user and checks to see if the user is logged in. If so, it will continue the process like usual, if not, it will redirect the user to the login page. Example code:
+`function isAuthenticated(req, res, next) {
+     if (req.session.user) next()
+     else res.redirect('/login')
+};`
 
-### Return Login
-The oauth2 service will take the login information from the user and verify if the user has an account. It will sign a token with three values. The values are username, permissions, and lastly the expire time.  
-In order to access said information, you will need the jwt module. Access the url parameters returned to you. It will be a token. The parameter name will be token. With this token you will use the jwt module to decode it and receive the information.  
-`data = jwt.decode(token, {apikey})`  
-Data will look like the following:  
-`{username: {username}, permissions: {user permissions}, exp: {token expire time}}`  
-To access that just set it to a variable and use like an object.
+### Homepage
+The homepage uses our function isAuthenticated to check for the user. When that succeeds, it tries to render your index/home page (depending on what you decide to name it) and carries over the 'req.session.user' data as the 'user' variable. Where this data comes from will be covered in '/login'.
+Example code:
+`app.get('/', isAuthenticated, (req, res) => {
+     try {
+          res.render('index.ejs', {user : req.session.user})
+     }
+     catch (error) {
+          res.send(error.message)
+     }
+});`
+
+### Login Page
+This is what happens when the user tries to login. First, it checks if there is the query parameter of 'token'. This is used to check if there is a token present, which is carried over from the server side as said query parameter. If there is a token parameter present, then it decodes the token and stores it into a temporary variable. This is because every time the user reconnects to the server, there will be a new token generated. It then saves the entirety of the token data into a cookie, with only the username data being stored in another.
 
 
