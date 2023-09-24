@@ -1,4 +1,4 @@
-# types
+# Types
 
 ## student
 ```
