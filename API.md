@@ -1,3 +1,27 @@
+# types
+
+## students
+```
+username: {
+    "username": string,
+    "id": integer,
+    "permissions": integer,
+    "help": string,
+    "break": string,
+    "quizScore": string
+}
+```
+
+## poll
+```
+key: {
+    "display": string,
+    "responses": integer
+}
+```
+
+# API
+
 ## Me
 show user's data
 
@@ -44,7 +68,8 @@ Requires API Key in header
 | mode          | string  |                                  |
 | blindPoll     | boolean |                                  |
 
-## Class Students
+
+## Current Class Students
 show a class's logged-in students
 
 ### Authentication
@@ -72,6 +97,7 @@ Requires API Key in header
 | --------- | ------ | ---------------------- |
 | students  | object | a list of all students |
 
+
 ## Class Poll
 show a class's polls
 
@@ -82,6 +108,8 @@ Requires API Key in header
 ```GET /class/{classCode}/poll```
 
 ### Response
-| Parameter | Type | Description |
-| --------- | ---- | ----------- |
-|           |      |             |
+| Parameter     | Type         | Description                   |
+| ------------- | ------------ | ----------------------------- |
+| totalStudents | integer      |                               |
+| pollPrompt    | string       |                               |
+| polls         | polls object | polls object referenced above |
