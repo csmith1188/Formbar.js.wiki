@@ -1,6 +1,6 @@
 # types
 
-## students
+## student
 ```
 username: {
     "username": string,
@@ -53,20 +53,20 @@ Requires API Key in header
 ```GET /class/{classCode}```
 
 ### Response
-| Parameter     | Type    | Description                      |
-| ------------- | ------- | -------------------------------- |
-| className     | string  |                                  |
-| students      | object  | a list of all logged-in students |
-| pollStatus    | boolean |                                  |
-| posPollResObj | object  |                                  |
-| posTextRes    | boolean |                                  |
-| pollPrompt    | string  |                                  |
-| key           | string  |                                  |
-| lesson        | object  |                                  |
-| activeLesson  | boolean |                                  |
-| currentStep   | integer |                                  |
-| mode          | string  |                                  |
-| blindPoll     | boolean |                                  |
+| Parameter     | Type    | Description                                                                          |
+| ------------- | ------- | ------------------------------------------------------------------------------------ |
+| className     | string  |                                                                                      |
+| students      | object  | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/API#student) |
+| pollStatus    | boolean |                                                                                      |
+| posPollResObj | object  |                                                                                      |
+| posTextRes    | boolean |                                                                                      |
+| pollPrompt    | string  |                                                                                      |
+| key           | string  |                                                                                      |
+| lesson        | object  |                                                                                      |
+| activeLesson  | boolean |                                                                                      |
+| currentStep   | integer |                                                                                      |
+| mode          | string  |                                                                                      |
+| blindPoll     | boolean |                                                                                      |
 
 
 ## Current Class Students
@@ -81,7 +81,7 @@ Requires API Key in header
 ### Response
 | Parameter | Type   | Description                      |
 | --------- | ------ | -------------------------------- |
-| students  | object | a list of all logged-in students |
+| students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/API#student) |
 
 ## Class Students
 show all a class's students
@@ -93,9 +93,9 @@ Requires API Key in header
 ```GET /class/{classCode}/all-students```
 
 ### Response
-| Parameter | Type   | Description            |
-| --------- | ------ | ---------------------- |
-| students  | object | a list of all students |
+| Parameter | Type   | Description                                                                          |
+| --------- | ------ | ------------------------------------------------------------------------------------ |
+| students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/API#student) |
 
 
 ## Class Poll
@@ -108,8 +108,8 @@ Requires API Key in header
 ```GET /class/{classCode}/poll```
 
 ### Response
-| Parameter     | Type         | Description                   |
-| ------------- | ------------ | ----------------------------- |
-| totalStudents | integer      |                               |
-| pollPrompt    | string       |                               |
-| polls         | polls object | polls object referenced above |
+| Parameter     | Type         | Description                                                                    |
+| ------------- | ------------ | ------------------------------------------------------------------------------ |
+| totalStudents | integer      |                                                                                |
+| pollPrompt    | string       |                                                                                |
+| polls         | polls object | [refer to poll object](https://github.com/csmith1188/Formbar.js/wiki/API#poll) |
