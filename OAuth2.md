@@ -48,7 +48,7 @@ This is what happens when the user tries to login. First, it checks if there is 
           req.session.user = tokenData.username;
           res.redirect('/');
      } else {
-          res.redirect(AUTH_URL + `?redirectURL=${THIS_URL}`);
+          res.redirect(AUTH_URL + ?redirectURL=${THIS_URL});
      };
 });`
 
