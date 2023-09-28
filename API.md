@@ -3,6 +3,7 @@
 ## student
 ```
 username: {
+    "loggedIn": boolean,
     "username": string,
     "id": integer,
     "permissions": integer,
@@ -17,6 +18,7 @@ username: {
 key: {
     "display": string,
     "responses": integer
+    "color": hex string
 }
 ```
 
@@ -112,4 +114,5 @@ Requires API Key in header
 | ------------- | ------------ | ------------------------------------------------------------------------------ |
 | totalStudents | integer      |                                                                                |
 | pollPrompt    | string       |                                                                                |
+| blindPoll     | boolean      |                                                                                |
 | polls         | polls object | [refer to poll object](https://github.com/csmith1188/Formbar.js/wiki/API#poll) |
