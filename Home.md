@@ -3,90 +3,32 @@
 
 ## Features
 
-**Login and Logout:**
+### Login and Logout Page
 When logging in to the Formbar, the user will be sent to a screen with three different options. Log In, New Account, and Use as Guest.
 
 - Log In
 
-This option shows two boxes to input your username and password to log into the Formbar. 
+This option shows two boxes to input your username and password to log into the Formbar. When attempting to log in, the user is also presented with a Forgot Username button. At the moment, this page does not exist, but when it is complete, we will update this wiki page to include the descriptions of its functions.
 
 - New Account
 
 Like the Log In page, the New Account page has two text boxes where you can input your username and password. After you have chosen them, you can click "Create Account" and be registered onto the Formbar. 
 
-### Students 
+- Use as Guest
 
-Students have access to a page called the Student Panel (/student). This has a multitude of features which can be accessed.
+This feature is currently unavailable. When it is complete, more will be added to this section of the database.
 
-- **Quiz Mode**
+### Class Set Up
 
-This mode allows for students to take a quiz created by the teacher.
+- Creating A Class (/createclass)
 
-**Taking the Quiz**
+When you first log in (or sign up) as a teacher, you will be greeted with a page prompting you to create a class if you do not already have one. Simply enter the name of the class into the text prompt and hit the "Create" button to create and join that class. If you have already created a class, you will see a drop down menu will all of the classes you've created so far, a button that says "Go", which will sign you into that class, and then the same prompt from before that you can use to create a new class. 
 
-When the Student Panel is in Quiz Mode you will be a met with a list of all the questions, in this list you can select a number of answers corresponding to each question. 
+- Joining A Class (/selectclass)
 
-Once you take the quiz you will see your score upon hitting the submit button. 
+When you first log in (or sign up) as a student, you will be greeted with a page prompting you to join a class. Simply enter the class code provided to you by the teacher and hit the "Submit" button to join the class.
 
-**Other Quiz Features**
+### Home Page
 
-Using the query parameter on */student*, *?question=random*, you will receive a random question from the quiz.
+After logging in, both teachers and students will see a menu with six options: Student Panel, Teacher Controls, Virtual Bar, Help Ticket Creation, Plugins, and Take Break.
 
-You can also enter the index of a question using *?question=(index of question)* this will return the question of the index you entered. (Ex: *?question=0* will return the first question of the quiz)
-
-- **Poll Mode**
-
-Polls are used to take responses from students and use different letters to allocate said responses. Polls can also take a text based response alongside a letter. This allows not only from student teacher interaction, it allows allows students to be fully anonymous to their classmates when saying their response. It also can take up to 26 different letters as a response which is initialized by the teacher.
-
-- **Lesson Mode**
-
-In this mode students can view a lesson created by the teacher. This can include any information about the day's class and you can even view all the previous lessons in the class, just in case you missed a day. These lessons are all stored in a database and are linked to the class.
-
-- Virtual Bar (/virtualbar)
-
-The virtual bar allows for the use of the formbar without the LEDs, and allows teacher to easily access the formbar lessons while being up to terms with the students. This allows for better communication, as well as control from the teachers end, seeing which students co-operate, and who doesn't.
-
-***
-
-### Teachers
-
-- Control Panel (/controlpanel)
-
-The control panel is used as a way to start polls and manage student permissions. As time goes on teachers will gain more features to improve their and the student's classroom experience.  
-
-Each class has a class code which is a four digit key provided at the top of the control panel page. This is used for students who are to join the class on the /selectclass page.
-
-**Starting a Poll**
-
-When you start a poll you are able to select the number of responses it will take, if it will take a text response alongside these, and the prompt which will inform students of the question at hand.
-
-By hitting the labeled "Change Question Names" button you will be prompted with a text box for each response you want. Leaving these blank will result in them being generic letters, but you can use this to have far more insightful responses to a problem. 
-
-**Help Tickets**
-
-When a student submits a help ticket it will appear next to their name, this shows the time it was sent, and the reason, as well as an option to delete the ticket.
-
-**Starting A Lesson**
-
-Under the Start A Lesson tab of the control panel you'll be able to submit your excel spreadsheet. This should use the provided template as a base.
-
-**Student Panel Modes** 
-
-These modes correspond with each major activity in the Student Panel. You can view what each mode does in the Student section of this wiki. 
-
-**Filters and Sorts**
-
-The check boxes present throughout the control panel are a series of filters and sorts. These can be used to filter through and or sort students via specific parameters which you can see next to the check box. 
-
-### Class Setup
-
-**New Class Creation**
-
-- /createclass
-
-Creating a class involves the use of our database to store class data and create a class object. We use this class object to store the data of each classroom as it's own entity. This will allow the formbar website to be used in multiple classrooms around the globe. 
-
-**Joining a Class**
-- /selectclass
-
- Every class has a code which can be shared by the teacher (accessed via the control panel) all a student needs is that code to enter a class.
