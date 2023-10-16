@@ -8,4 +8,8 @@ This is primarily a feature for students to ask a teacher for help when they nee
 
 ## Plugins Page
 
-This is used for mainly students, but the teacher can also use this. This is for students to use in order to access any plugins or third-party webpages the teacher chooses. When loading the page, the student is greeted with either a variety of buttons (if there are multiple plugins), just one (if there is one plugin), or none (if there are no plugins). 
+This is used for mainly students, but the teacher can also use this. This is for students to use in order to access any plugins or third-party webpages the teacher chooses. When loading the page, the student is greeted with either a variety of buttons (if there are multiple plugins), just one (if there is one plugin), or none (if there are no plugins). When you click on these buttons, it redirects you to the webpage it links to.
+
+## Take Break
+
+Unlike the other features, this one is purely contained within the home screen. This is used for when students wish to request a break. When you click the Take Break button, a pop-up is displayed, with the options Bathroom and Other. Bathroom is selected by default. When Other is selected, a text box appears, prompting the user to include a reason for their break (for example, going to another teacher's room for something). When the user is finished their selection, they should hit the submit button, which will send the data to the Control Panel, where the teacher will approve or deny the request.
