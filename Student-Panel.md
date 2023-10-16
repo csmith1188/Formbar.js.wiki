@@ -17,4 +17,8 @@ When a poll is active, there will be various things displayed on screen.
 
 ### Quizzes
 
-When a quiz is active, a variety of questions with answers underneath them will be displayed. All of the answers have radio buttons which the user can select to choose their answer. Once the student has completely filled out the quiz, they can hit the submit button at the bottom of the page to submit their data. From there, the user is redirected to a page that displays their score. The user may also access a random question by typing in the query '?question=random', which will display a random question from the quiz, or they can access a specific question by typing in the query '?question=' and then putting the number of the question in after the equals sign in the query.
+When a quiz is active, a variety of questions with answers underneath them will be displayed. 
+- All of the answers have radio buttons which the user can select to choose their answer. 
+- Once the student has completely filled out the quiz, they can hit the submit button at the bottom of the page to submit their data. 
+- From there, the user is redirected to a page that displays their score. 
+- The user may also access a random question by typing in the query '?question=random', which will display a random question from the quiz, or they can access a specific question by typing in the query '?question=' and then putting the number of the question in after the equals sign in the query.
