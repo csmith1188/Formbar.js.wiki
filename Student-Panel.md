@@ -11,7 +11,9 @@ When a poll is active, there will be various things displayed on screen.
 
 ### Lessons
 
-When a lesson is active, it will display three headers: the Learning Goals, Daily Goals, and the Assignment for the class. Under each header a variety of things related to the headers will be displayed. For example, under the Learning Goals header, there may be goals such as Nocti Prep, Javascript, and Lore of Warhammer 40K. These headers and the data associated with them are created by the teacher.
+- When a lesson is active, it will display three headers: the Learning Goals, Daily Goals, and the Assignment for the class. 
+- Under each header a variety of things related to the headers will be displayed. For example, under the Learning Goals header, there may be goals such as Nocti Prep, Javascript, and Lore of Warhammer 40K. 
+- These headers and the data associated with them are created by the teacher.
 
 ### Quizzes
 
