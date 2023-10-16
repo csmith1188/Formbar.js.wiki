@@ -15,4 +15,4 @@ First, after the class code, there are advanced options to create a poll, under 
 First, after the class code, there is a button to choose a file and another to submit the file. The file the lesson is created off of is a Microsoft Excel spreadsheet with special formatting. An example spreadsheet is provided with Formbar.js so you won't need to create one yourself. Once you submit the file, you can now hit the "Next Step" button to progress through the lesson. Whenever the next step is moved to, a display box will appear, stating that the step number is active. An example of this functionality is, if Step 0 (the first step), is a poll, it will automatically create the poll based on the specifications and details in the Excel spreadsheet.
 
 ### Plugins
-
+First, after the class code, there are two text boxes and a submit button. The first text box is where the teacher can put the name of a plugin they want to access, while the second is the URL of the plugin. When the teacher hits the submit button, the plugin is added to the plugins page, which can be accessed from the home screen and top menu.
