@@ -1,0 +1,11 @@
+## Virtual Bar
+
+This is a visual pie chart representation of the answers taken from polls. When you hover over each individual section, it will display the data that correlates to each answer. It also displays a key, which is used to easily identify which color in the pie chart correlates to an answer.
+
+## Help Ticket Creation
+
+This is primarily a feature for students to ask a teacher for help when they need it. When someone accesses this page, they are greeted with a text box and a submit button. The text box is used to input a reason as to why the student needs help so they can fully describe their issue in detail for the teacher to see. The reason is an optional part of submitting a help ticket, and is not required. The submit button submits the ticket, which will appear in the Control Panel. 
+
+## Plugins Page
+
+This is used for mainly students, but the teacher can also use this. This is for students to use in order to access any plugins or third-party webpages the teacher chooses. When loading the page, the student is greeted with either a variety of buttons (if there are multiple plugins), just one (if there is one plugin), or none (if there are no plugins). 
