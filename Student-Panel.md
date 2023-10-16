@@ -4,7 +4,10 @@ If there's nothing in the class currently active, then what should display is th
 
 ### Polls
 
-When a poll is active, there will be various things displayed on screen. This will include the title of the poll, various radio buttons that you can choose between, and a submit button. In order to answer the poll, the user must choose the answer they want to respond with and hit the submit button. From there a pop-up should display, stating that the user's response has been submitted.
+When a poll is active, there will be various things displayed on screen. 
+- This will include the title of the poll, various radio buttons that you can choose between, and a submit button. 
+- In order to answer the poll, the user must choose the answer they want to respond with and hit the submit button. 
+- From there a pop-up should display, stating that the user's response has been submitted.
 
 ### Lessons
 
