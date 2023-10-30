@@ -25,11 +25,11 @@ The authentication URL is wherever you'd like to redirect to for verification/au
 usage of this API), you'd want to set AUTH_URL to whatever your plugin is for in order for it to authenticate the user in both the plugin and
 the server.
 ```JS
-const AUTH_URL = 'http://127.0.0.1:420/oauth'; // ... or the address top the instance of Formbar you wish to connect to.
+const AUTH_URL = 'http://127.0.0.1:420/oauth'; // ... or the address to the instance of fbjs you wish to connect to
 ```
 When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion.
 ```JS
-    const THIS_URL = 'http://localhost:3000/'; // ... or whatever the address to your application is
+const THIS_URL = 'http://localhost:3000/'; // ... or whatever the address to your application is
 ```
 
 ### Session Middleware
