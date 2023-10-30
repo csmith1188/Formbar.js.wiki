@@ -81,4 +81,69 @@ app.get('/login', (req, res) => {
      };
 });
 ```
+## Example nodeJS Application
+```JS
+const jwt = require('jsonwebtoken');
+const express = require('express');
+const app = express();
+const session = require('express-session');
+const requests = require('requests');
 
+const FBJS_URL = 'http://172.16.3.159:420/';
+const AUTH_URL = 'http://172.16.3.159:420/oauth';
+const THIS_URL = 'http://localhost:3000/login';
+const API_KEY = 'YOUR API KEY HERE';
+
+app.use(session({
+    secret: 'ohnose!',
+    resave: false,
+    saveUninitialized: false
+}))
+
+function isAuthenticated(req, res, next) {
+    console.log("Checking Auth");
+    if (req.session.user) next()
+    else res.redirect(`/login?redirectURL=${THIS_URL}`)
+};
+
+app.get('/', isAuthenticated, (req, res) => {
+    console.log("Root");
+    try {
+        let newReq =
+        {
+            method: 'GET',
+            headers: {
+                'API': API_KEY,
+                'Content-Type': 'application/json'
+            }
+        };
+        requests(`${FBJS_URL}api/me`, newReq)
+            .on('data', function (data) {
+                console.log(data);
+                res.send(data);
+            })
+            .on('end', function (err) {
+                if (err) return console.log('connection closed due to errors', err);
+                console.log('end');
+            });
+    }
+    catch (error) {
+        res.send(error.message)
+    }
+});
+
+app.get('/login', (req, res) => {
+    console.log("Redirecting based on login");
+    console.log(req.query.token);
+    if (req.query.token) {
+        let tokenData = jwt.decode(req.query.token);
+        req.session.token = tokenData;
+        req.session.user = tokenData.username;
+        res.redirect('/');
+    } else {
+        res.redirect(`${AUTH_URL}?redirectURL=${THIS_URL}`);
+    };
+});
+
+app.listen(3000);
+```
