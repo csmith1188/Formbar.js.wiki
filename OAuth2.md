@@ -24,9 +24,9 @@ the server. Example code:
 This authenticates the user and checks to see if the user is logged in. If so, it will continue the process like usual, if not, it will redirect the user to the login page. Example code:
 ```JS
 function isAuthenticated(req, res, next) {
-     const THIS_URL = req.protocol + '://' + req.get('host') + req.originalUrl;
-     if (req.session.user) next()
-     else res.redirect('/login')
+    const THIS_URL = req.protocol + '://' + req.get('host') + req.originalUrl;
+    if (req.session.user) next()
+    else res.redirect(`/login?redirectURL=${THIS_URL}`)
 };
 ```
 
@@ -53,6 +53,7 @@ When you send the user to the Formbar Login page, it needs to know where to send
 This is what happens when the user tries to login. First, it checks if there is the query parameter of 'token'. This is used to check if there is a token present, which is carried over from the server side as said query parameter. If there is a token parameter present, then it decodes the token and stores it into a temporary variable. This is because every time the user reconnects to the server, there will be a new token generated. It then saves the entirety of the token data into a cookie, with only the username data being stored in another. From there, it redirects back to your homepage. If there is not a token, it redirects you to the server authentication page, with the query parameter of 'redirectURL' being given the THIS_URL variable from earlier, which should be your login page (or your page of choice). Example code:
 ```JS
 app.get('/login', (req, res) => {
+     const THIS_URL = req.protocol + '://' + req.get('host') + req.originalUrl;
      if (req.query.token) {
           let tokenData = jwt.decode(req.query.token);
           req.session.token = tokenData;
