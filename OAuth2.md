@@ -20,6 +20,16 @@ usage of this API), you'd want to set AUTH_URL to whatever your plugin is for in
 the server. Example code:
 `const AUTH_URL = 'http://127.0.0.1:420/oauth';`
 
+### Session Middleware
+This creates session middleware with given options. The 'secret' option is used to sign the session ID cookie. The 'resave' option is used to force the session to be saved back to the session store, even if the session was never modified during the request. The 'saveUninitialized' option is used to force a session that is not initialized to be saved to the store.
+```JS
+app.use(session({
+  secret: 'D$jtDD_}g#T+vg^%}qpi~+2BCs=R!`}O',
+  resave: false,
+  saveUninitialized: false
+}))
+```
+
 ### Authentication Function
 This authenticates the user and checks to see if the user is logged in. If so, it will continue the process like usual, if not, it will redirect the user to the login page. Example code:
 ```JS
