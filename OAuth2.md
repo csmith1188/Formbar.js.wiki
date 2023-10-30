@@ -20,11 +20,15 @@ const jwt = require('jsonwebtoken');
 const session = require('express-session');
 ```
 
-### Authentication URL
+### Authentication and Redirect URL
 The authentication URL is wherever you'd like to redirect to for verification/authentication. In this case, for Formbar.js, the URL would be something like this: 'http://127.0.0.1:420/oauth'. This authentication system can be used when creating a plugin (which is the recommended
 usage of this API), you'd want to set AUTH_URL to whatever your plugin is for in order for it to authenticate the user in both the plugin and
 the server. Example code:
 `const AUTH_URL = 'http://127.0.0.1:420/oauth';`
+When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion.
+```JS
+    const THIS_URL = 'http://localhost:3000/'; // ... or whatever the address to your application is
+```
 
 ### Session Middleware
 This creates session middleware with given options. The 'secret' option is used to sign the session ID cookie. The 'resave' option is used to force the session to be saved back to the session store, even if the session was never modified during the request. The 'saveUninitialized' option is used to force a session that is not initialized to be saved to the store.
@@ -57,11 +61,6 @@ app.get('/', isAuthenticated, (req, res) => {
           res.send(error.message)
      }
 });
-```
-### Redirect URL
-When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion. The easiest way to get this address in ExpressJS is as follows.
-```JS
-    const THIS_URL = req.protocol + '://' + req.get('host') + req.originalUrl;
 ```
 
 ### Login Page
