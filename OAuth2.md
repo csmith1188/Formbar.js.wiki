@@ -27,20 +27,22 @@ the server.
 ```JS
 const AUTH_URL = 'http://127.0.0.1:420/oauth'; // ... or the address to the instance of fbjs you wish to connect to
 ```
-When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion.
+When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion. This should be your login page.
 ```JS
-const THIS_URL = 'http://localhost:3000/'; // ... or whatever the address to your application is
+const THIS_URL = 'http://localhost:3000/login'; // ... or whatever the address to your application is
 ```
 
 ### Session Middleware
 This creates session middleware with given options. The 'secret' option is used to sign the session ID cookie. The 'resave' option is used to force the session to be saved back to the session store, even if the session was never modified during the request. The 'saveUninitialized' option is used to force a session that is not initialized to be saved to the store.
 ```JS
 app.use(session({
-  secret: 'D$jtDD_}g#T+vg^%}qpi~+2BCs=R!`}O',
+  secret: 'make up a secret string here but never publish it!',
   resave: false,
   saveUninitialized: false
 }))
 ```
+
+It is a good idea to use a Environment Variable or a `.env` file that is in the `.gitignore` file for your `SECRET`. This will prevent it from getting out and allowing people to hack your cookies.
 
 ### Authentication Function
 This authenticates the user and checks to see if the user is logged in. If so, it will continue the process like usual, if not, it will redirect the user to the login page. Example code:
