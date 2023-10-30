@@ -23,8 +23,10 @@ const session = require('express-session');
 ### Authentication and Redirect URL
 The authentication URL is wherever you'd like to redirect to for verification/authentication. In this case, for Formbar.js, the URL would be something like this: 'http://127.0.0.1:420/oauth'. This authentication system can be used when creating a plugin (which is the recommended
 usage of this API), you'd want to set AUTH_URL to whatever your plugin is for in order for it to authenticate the user in both the plugin and
-the server. Example code:
-`const AUTH_URL = 'http://127.0.0.1:420/oauth';`
+the server.
+```JS
+const AUTH_URL = 'http://127.0.0.1:420/oauth'; // ... or the address top the instance of Formbar you wish to connect to.
+```
 When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion.
 ```JS
     const THIS_URL = 'http://localhost:3000/'; // ... or whatever the address to your application is
