@@ -53,7 +53,7 @@ app.get('/login', (req, res) => {
           req.session.user = tokenData.username;
           res.redirect('/');
      } else {
-          res.redirect(AUTH_URL + ?redirectURL=${THIS_URL});
+         res.redirect(`${AUTH_URL}?redirectURL=${THIS_URL}`);
      };
 });
 ```
