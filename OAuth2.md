@@ -11,7 +11,8 @@ You will need to:
 ### Installing Packages
 To install to node application                     
 ```
-npm i jsonwebtokennpm i express-session
+npm i jsonwebtoken
+npm i express-session
 ```
 To import to javascript file  
 ```
