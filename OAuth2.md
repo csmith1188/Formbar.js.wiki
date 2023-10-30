@@ -10,11 +10,15 @@ You will need to:
 
 ### Installing Packages
 To install to node application                     
-`npm i jsonwebtoken`
-`npm i express-session`                                        
+```
+npm i jsonwebtoken
+npm i express-session
+```                                    
 To import to javascript file  
-`const jwt = require('jsonwebtoken');`
-`const session = require('express-session');`  
+````
+const jwt = require('jsonwebtoken');
+const session = require('express-session');
+```
 
 ### Authentication URL
 The authentication URL is wherever you'd like to redirect to for verification/authentication. In this case, for Formbar.js, the URL would be something like this: 'http://127.0.0.1:420/oauth'. This authentication system can be used when creating a plugin (which is the recommended
