@@ -38,9 +38,23 @@ requests(`${FBJS_URL}api/me`, newReq)
         console.log('end');
     });
 ```
-# Types
 
-## student
+# API
+
+## Authentication
+Requires api in header
+
+## Permissions
+Manager - 5<br>
+Teacher - 4<br>
+Mod - 3<br>
+Student - 2<br>
+Guest - 1<br>
+Banned - 0
+
+## Returnable Objects
+
+### student
 ```
 username: {
     "loggedIn": boolean,
@@ -53,7 +67,7 @@ username: {
 }
 ```
 
-## poll
+### poll
 ```
 key: {
     "display": string,
@@ -62,39 +76,51 @@ key: {
 }
 ```
 
-# API
+### help
+```
+"reason": "a",
+"time": {
+	"hours": integer,
+	"minutes": integer,
+	"seconds": integer
+}
+```
 
-## Me
+## Endpoints
+
+### Me
 show user's data
 
-### Authentication
-Requires API Key in header
+#### Authentication
+any permission level
 
-### URL
+#### URL
 ```GET /me```
 
-### Response
-| Parameter   | Type           | Description |
-| ----------- | -------------- | ----------- |
-| loggedIn    | boolean        |             |
-| username    | string         |             |
-| id          | integer        |             |
-| permissions | integer        |             |
-| help        | string \| null |             |
-| break       | string \| null |             |
-| quizScore   | string \| null |             |
+#### Response
+| Parameter        | Type           | Description |
+| ---------------- | -------------- | ----------- |
+| loggedIn         | boolean        | Indicates whether the user is currently logged in or not. A value of true means the user is logged in, while false means the user is not logged in. |
+| id               | integer        | The unique identifier for the user. This could be used to reference the user in other parts of the system. |
+| username         | string         | The username of the user. This is typically used for display purposes and may also be used for identification in some systems. |
+| permissions      | integer        | The permissions level of the user. This could be used to control what actions the user is allowed to perform in the system. |
+| classPermissions | integer        | The permissions level of the user within a specific class or course. This could be used to control what actions the user is allowed to perform within a specific class. |
+| help             | help \| false | If there is no help ticket, the value of help will be false. If there is a help ticket, the value of help will be an object that represents the help ticket. The help object will contain detailed information about the help ticket, including the ticket's ID, subject, content, and other relevant details. For more information about the structure of the help object, see the (Help object documentation.)[https://github.com/csmith1188/Formbar.js/wiki/API#help] |
+| break            | string \| boolean \| null | A string that provides break information for the user. This could be a reminder for the user to take a break. If the user does not need a break, this field will be null. |
+| quizScore        | string \| null |             |
+| pogMeter         | string \| null |             |
 
 
-## Class
+### Class
 show class's data
 
-### Authentication
+#### Authentication
 Requires API Key in header
 
-### URL
+#### URL
 ```GET /class/{classCode}```
 
-### Response
+#### Response
 | Parameter     | Type    | Description                                                                          |
 | ------------- | ------- | ------------------------------------------------------------------------------------ |
 | className     | string  |                                                                                      |
@@ -111,48 +137,48 @@ Requires API Key in header
 | blindPoll     | boolean |                                                                                      |
 
 
-## Current Class Students
+### Current Class Students
 show a class's logged-in students
 
-### Authentication
+#### Authentication
 Requires API Key in header
 
-### URL
+#### URL
 ```GET /class/{classCode}/current-students```
 
-### Response
+#### Response
 | Parameter | Type   | Description                      |
 | --------- | ------ | -------------------------------- |
 | students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/API#student) |
 
-## Class Students
+### Class Students
 show all a class's students
 
-### Authentication
+#### Authentication
 Requires API Key in header
 
-### URL
+#### URL
 ```GET /class/{classCode}/all-students```
 
-### Response
+#### Response
 | Parameter | Type   | Description                                                                          |
 | --------- | ------ | ------------------------------------------------------------------------------------ |
 | students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/API#student) |
 
 
-## Class Poll
+### Class Poll
 show a class's polls
 
-### Authentication
+#### Authentication
 Requires API Key in header
 
-### URL
+#### URL
 ```GET /class/{classCode}/poll```
 
-### Response
+#### Response
 | Parameter     | Type         | Description                                                                    |
 | ------------- | ------------ | ------------------------------------------------------------------------------ |
 | totalStudents | integer      |                                                                                |
 | pollPrompt    | string       |                                                                                |
 | blindPoll     | boolean      |                                                                                |
-| polls         | polls object | [refer to poll object](https://github.com/csmith1188/Formbar.js/wiki/API#poll) |
+| polls         | polls object | [refer to poll object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#poll) |
