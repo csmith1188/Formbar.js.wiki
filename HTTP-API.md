@@ -105,7 +105,7 @@ any permission level
 | username         | string         | The username of the user. This is typically used for display purposes and may also be used for identification in some systems. |
 | permissions      | integer        | The permissions level of the user. This could be used to control what actions the user is allowed to perform in the system. |
 | classPermissions | integer        | The permissions level of the user within a specific class or course. This could be used to control what actions the user is allowed to perform within a specific class. |
-| help             | help \| false | If there is no help ticket, the value of help will be false. If there is a help ticket, the value of help will be an object that represents the help ticket. The help object will contain detailed information about the help ticket, including the ticket's ID, subject, content, and other relevant details. For more information about the structure of the help object, see the [Help object documentation.](https://github.com/csmith1188/Formbar.js/wiki/API#help) |
+| help             | help \| false | If there is no help ticket, the value of help will be false. If there is a help ticket, the value of help will be an object that represents the help ticket. The help object will contain detailed information about the help ticket, including the ticket's ID, subject, content, and other relevant details. For more information about the structure of the help object, see the [Help object documentation.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#help) |
 | break            | string \| boolean \| null | A string that provides break information for the user. This could be a reminder for the user to take a break. If the user does not need a break, this field will be null. |
 | quizScore        | string \| null |             |
 | pogMeter         | string \| null |             |
@@ -124,7 +124,7 @@ Requires API Key in header
 | Parameter     | Type    | Description                                                                          |
 | ------------- | ------- | ------------------------------------------------------------------------------------ |
 | className     | string  |                                                                                      |
-| students      | object  | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/API#student) |
+| students      | object  | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
 | pollStatus    | boolean |                                                                                      |
 | posPollResObj | object  |                                                                                      |
 | posTextRes    | boolean |                                                                                      |
@@ -149,7 +149,7 @@ Requires API Key in header
 #### Response
 | Parameter | Type   | Description                      |
 | --------- | ------ | -------------------------------- |
-| students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/API#student) |
+| students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
 
 ### Class Students
 show all a class's students
@@ -163,7 +163,7 @@ Requires API Key in header
 #### Response
 | Parameter | Type   | Description                                                                          |
 | --------- | ------ | ------------------------------------------------------------------------------------ |
-| students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/API#student) |
+| students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
 
 
 ### Class Poll
@@ -181,4 +181,4 @@ Requires API Key in header
 | totalStudents | integer      |                                                                                |
 | pollPrompt    | string       |                                                                                |
 | blindPoll     | boolean      |                                                                                |
-| polls         | polls object | [refer to poll object](https://github.com/csmith1188/Formbar.js/wiki/API#poll) |
+| polls         | polls object | [refer to poll object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#poll) |
