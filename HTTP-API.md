@@ -45,6 +45,8 @@ requests(`${FBJS_URL}api/me`, newReq)
 Requires api in header
 
 ## Permissions
+Permissions are in order from highest to least permissions.
+
 Manager - 5<br>
 Teacher - 4<br>
 Mod - 3<br>
@@ -54,7 +56,7 @@ Banned - 0
 
 ## Returnable Objects
 
-### student
+### Student
 ```
 username: {
     "loggedIn": boolean,
@@ -67,7 +69,7 @@ username: {
 }
 ```
 
-### poll
+### Poll
 ```
 key: {
     "display": string,
@@ -76,9 +78,9 @@ key: {
 }
 ```
 
-### help
+### Help
 ```
-"reason": "a",
+"reason": string,
 "time": {
 	"hours": integer,
 	"minutes": integer,
@@ -89,96 +91,82 @@ key: {
 ## Endpoints
 
 ### Me
-show user's data
-
-#### Authentication
-any permission level
+Shows the user's data based on your API key.
 
 #### URL
 ```GET /me```
 
+#### Authentication
+Any permission level.
+
 #### Response
-| Parameter        | Type           | Description |
-| ---------------- | -------------- | ----------- |
-| loggedIn         | boolean        | Indicates whether the user is currently logged in or not. A value of true means the user is logged in, while false means the user is not logged in. |
-| id               | integer        | The unique identifier for the user. This could be used to reference the user in other parts of the system. |
-| username         | string         | The username of the user. This is typically used for display purposes and may also be used for identification in some systems. |
-| permissions      | integer        | The permissions level of the user. This could be used to control what actions the user is allowed to perform in the system. |
-| classPermissions | integer        | The permissions level of the user within a specific class or course. This could be used to control what actions the user is allowed to perform within a specific class. |
-| help             | help \| false | If there is no help ticket, the value of help will be false. If there is a help ticket, the value of help will be an object that represents the help ticket. The help object will contain detailed information about the help ticket, including the ticket's ID, subject, content, and other relevant details. For more information about the structure of the help object, see the [Help object documentation.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#help) |
-| break            | string \| boolean \| null | A string that provides break information for the user. This could be a reminder for the user to take a break. If the user does not need a break, this field will be null. |
-| quizScore        | string \| null |             |
-| pogMeter         | string \| null |             |
+| Parameter        | Type                      | Permissions | Description                                                                                                                                                                                                                                                                                                                                                         |
+|------------------|---------------------------|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| loggedIn         | boolean                   | any         | Indicates whether the user is currently logged in or not. A value of true means the user is logged in, while false means the user is not logged in.                                                                                                                                                                                                                 |
+| id               | integer                   | any         | The unique identifier for the user. This could be used to reference the user in other parts of the system.                                                                                                                                                                                                                                                          |
+| username         | string                    | any         | The username of the user. This is typically used for display purposes and may also be used for identification in some systems.                                                                                                                                                                                                                                      |
+| permissions      | integer                   | any         | The permissions level of the user. This could be used to control what actions the user is allowed to perform in the system.                                                                                                                                                                                                                                         |
+| classPermissions | integer                   | any         | The permissions level of the user within a specific class or course. This could be used to control what actions the user is allowed to perform within a specific class.                                                                                                                                                                                             |
+| help             | help \| false \| null     | any         | If there is no help ticket, the value of help will be null. If there is a help ticket, the value of help will be an object that represents the help ticket. For more details about the structure of the help object, please refer to the [Help object documentation.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#Help)                                  |
+| break            | string \| boolean \| null | any         | If the user is logged out, the value of break will be null. If the user is logged in and not on break, the value of break will be false. If the user is logged in and on break, the value of break will be true. If the user is logged in and a break request is being processed, the value of break will be a string that describes the break request.             |
+| quizScore        | string \| null            | any         | If the user is logged out, the value of quizScore will be null. If the user is logged in and has not taken a quiz, the value of quizScore will be an empty string. If the user is logged in and has taken a quiz, the value of quizScore will be a string that represents the user's score from the quiz. The score will be in the format "your score/total score". |
+| pogMeter         | integer \| null           | any         | If the user is logged out, the value of pogMeter will be null. If the user is logged in and has not answered a question correctly, the value of pogMeter will be an empty string. If the user is logged in and has answered a question correctly, the value of pogMeter will be an integer that represents the user's progress towards the next digipog.            |
 
 
 ### Class
-show class's data
-
-#### Authentication
-Requires API Key in header
+Shows class's data.
 
 #### URL
 ```GET /class/{classCode}```
 
-#### Response
-| Parameter     | Type    | Description                                                                          |
-| ------------- | ------- | ------------------------------------------------------------------------------------ |
-| className     | string  |                                                                                      |
-| students      | object  | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
-| pollStatus    | boolean |                                                                                      |
-| posPollResObj | object  |                                                                                      |
-| posTextRes    | boolean |                                                                                      |
-| pollPrompt    | string  |                                                                                      |
-| key           | string  |                                                                                      |
-| lesson        | object  |                                                                                      |
-| activeLesson  | boolean |                                                                                      |
-| currentStep   | integer |                                                                                      |
-| mode          | string  |                                                                                      |
-| blindPoll     | boolean |                                                                                      |
-
-
-### Current Class Students
-show a class's logged-in students
-
 #### Authentication
-Requires API Key in header
+You must be a student and logged into the class.
+
+#### Response
+| Parameter    | Type    | Permissions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Description                                                                                                                                                                                                                                                                                                   |
+|--------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| id           | integer | student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | The unique identifier of the class.                                                                                                                                                                                                                                                                           |
+| className    | string  | student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | The name of the class.                                                                                                                                                                                                                                                                                        |
+| students     | object  | Permissions for students:<ul><li>loggedIn: Requires student permissions.</li><li>id: Requires student permissions.</li><li>username: Requires student permissions.</li><li>permissions: Requires mod permissions.</li><li>classPermissions: Requires mod permissions.</li><li>help: Requires mod permissions. When mod, you can only see if there is a help ticket. Teachers can see the [Help object.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#Help)</li><li>break: Requires mod permissions. When mod, you can only see if they are on break. Teachers can see the reason.</li><li>quizScore: Requires mod permissions.</li><li>pogMeter: Requires mod permissions.</li></ul> | An object containing the data of each student in the class. Each key in the object is the student's username, and the value is the student's data. For more details about the structure of the student object, refer to the [student object.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
+| poll         | object  | student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | An object representing the current poll. For more information refer to the [poll object]()                                                                                                                                                                                                                    |
+| key          | string  | student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                               |
+| lesson       | object  | student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | An object representing the current lesson.                                                                                                                                                                                                                                                                    |
+| activeLesson | boolean | student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | A boolean value indicating whether there is an active lesson.                                                                                                                                                                                                                                                 |
+| currentStep  | integer | student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | An integer representing the current step of the lesson.                                                                                                                                                                                                                                                       |
+| quiz         | boolean | student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | A boolean value indicating whether there is a quiz.                                                                                                                                                                                                                                                           |
+| mode         | string  | student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | A string representing the current mode, which could be poll, quiz, lesson, or game.                                                                                                                                                                                                                           |
+
+
+### Current Students
+Shows all of a class's students.
 
 #### URL
-```GET /class/{classCode}/current-students```
-
-#### Response
-| Parameter | Type   | Description                      |
-| --------- | ------ | -------------------------------- |
-| students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
-
-### Class Students
-show all a class's students
+```GET /class/{classCode}/students```
 
 #### Authentication
-Requires API Key in header
-
-#### URL
-```GET /class/{classCode}/all-students```
+You must be a student and logged into the class.
 
 #### Response
-| Parameter | Type   | Description                                                                          |
-| --------- | ------ | ------------------------------------------------------------------------------------ |
-| students  | object | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
-
+| Parameter | Type   | Permissions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Description                                                                               |
+|-----------|--------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| students  | object | Permissions for students:<ul><li>loggedIn: Requires student permissions.</li><li>id: Requires student permissions.</li><li>username: Requires student permissions.</li><li>permissions: Requires mod permissions.</li><li>classPermissions: Requires mod permissions.</li><li>help: Requires mod permissions. When mod, you can only see if there is a help ticket. Teachers can see the [Help object.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#Help)</li><li>break: Requires mod permissions. When mod, you can only see if they are on break. Teachers can see the reason.</li><li>quizScore: Requires mod permissions.</li><li>pogMeter: Requires mod permissions.</li></ul> | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
 
 ### Class Poll
-show a class's polls
+Show a class's polls
 
 #### Authentication
-Requires API Key in header
+You must be logged into the class.
 
 #### URL
 ```GET /class/{classCode}/poll```
 
+
 #### Response
-| Parameter     | Type         | Description                                                                    |
-| ------------- | ------------ | ------------------------------------------------------------------------------ |
-| totalStudents | integer      |                                                                                |
-| pollPrompt    | string       |                                                                                |
-| blindPoll     | boolean      |                                                                                |
-| polls         | polls object | [refer to poll object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#poll) |
+| Parameter     | Type                                                                       | Description                                                                                                                                                                                                                                                                                                                                               |
+|---------------|----------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| status        | boolean                                                                    | Indicates the current status of the poll. A value of true means a poll is active, while false means no poll is not active.                                                                                                                                                                                                                                |
+| totalStudents | integer                                                                    | Represents the total number of students in the class.                                                                                                                                                                                                                                                                                                     |
+| pollPrompt    | string                                                                     | The prompt or question of the current poll.                                                                                                                                                                                                                                                                                                               |
+| blindPoll     | boolean                                                                    | Indicates whether the poll is a blind poll. A value of true means the poll is blind (students can't see others' responses), while false means the poll is not blind.                                                                                                                                                                                      |
+| weight        | boolean                                                                    | Indicates the weight of the poll. This value represents the contribution of the poll towards the final quiz score and pog meter.                                                                                                                                                                                                                          |
+| polls         | [poll object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#Poll) | An object that represents the current polls. Each key in the object is a possible response to the poll, and the value is the number of students who responded with that response. For more details about the structure of the polls object, please refer to the [poll object documentation](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#Poll). |
