@@ -137,7 +137,7 @@ You must be a student and logged into the class.
 | mode         | String  | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | A string representing the current mode, which could be poll, quiz, lesson, or game.                                                                                                                                                                                                                           |
 
 
-### Current Students
+### Students
 Shows all of a class's students.
 
 #### URL
