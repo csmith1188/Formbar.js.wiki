@@ -1,13 +1,4 @@
 # Usage in NodeJS
-## requests Module
-Set up your requests module...
-```bash
-npm i requests
-```
-```JS
-// In your application
-const requests = require('requests')
-```
 ## Set up constants
 Set the address for the FormbarJS instance you wish to connect to, and your API Key...
 ```JS
