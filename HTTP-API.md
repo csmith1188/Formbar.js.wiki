@@ -28,15 +28,19 @@ let newReq =
 ```
 ## Make the GET request
 ```JS
-requests(`${FBJS_URL}api/me`, newReq)
-    .on('data', function (data) {
-        console.log(data) // Log the data if the request comes back
-    })
-    .on('end', function (err) {
-        // If there's a problem, handle it...
-        if (err) return console.log('connection closed due to errors', err);
-        console.log('end');
-    });
+fetch(`${FBJS_URL}/me`, newReq)
+	.then((response) => {
+		// Convert received data to JSON
+		return response.json();
+	})
+	.then((data) => {
+		// Log the data if the request is successful
+		console.log(data);
+	})
+	.catch((err) => {
+		// If there's a problem, handle it...
+		if (err) console.log('connection closed due to errors', err);
+	});
 ```
 
 # API
