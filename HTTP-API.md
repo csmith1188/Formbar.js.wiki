@@ -66,10 +66,24 @@ Username: {
 
 ### Poll
 ```JS
+"poll": {
+    "status": Boolean,
+		"responses": Object, // Object of Poll Responses
+		"textRes": Boolean,
+		"prompt": String,
+		"weight": Integer,
+		"blind": Boolean
+}
+```
+
+### Poll Response
+```JS
+// key is the same as the answer
 Key: {
-    "display": String,
+    "answer": String,
+    "weight": Float.
+    "color": HexString.
     "responses": Integer
-    "color": HexString
 }
 ```
 
