@@ -22,7 +22,7 @@ Set the Formbar url and api key with this.
 This will also try to connect to the Formbar.
 ```JS
 const socket = io(FORMBAR_URL, {
-	header: {
+	extraHeaders: {
 		api: API_KEY
 	}
 });
