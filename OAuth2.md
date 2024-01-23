@@ -134,7 +134,7 @@ app.get('/login', (req, res) => {
 		req.session.user = tokenData.username
 		res.redirect('/')
 	} else {
-		res.redirect(`${AUTH_URL}/oauth?redirectURL=${THIS_URL}`)
+		res.redirect(`${FBJS_URL}/oauth?redirectURL=${THIS_URL}`)
 	}
 })
 
