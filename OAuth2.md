@@ -89,7 +89,6 @@ const app = express()
 const session = require('express-session')
 
 const FBJS_URL = 'http://localhost:420'
-const AUTH_URL = `${FBJS_URL}/oauth`
 const THIS_URL = 'http://localhost:3000/login'
 const API_KEY = 'dab43ffb0ad71caa01a8c758bddb8c1e9b9682f6a987b9c2a9040641c415cb92c62bb18a7769e8509cb823f1921463122ad9851c5ff313dc24d929892c86f86a'
 
@@ -135,7 +134,7 @@ app.get('/login', (req, res) => {
 		req.session.user = tokenData.username
 		res.redirect('/')
 	} else {
-		res.redirect(`${AUTH_URL}?redirectURL=${THIS_URL}`)
+		res.redirect(`${AUTH_URL}/oauth?redirectURL=${THIS_URL}`)
 	}
 })
 
