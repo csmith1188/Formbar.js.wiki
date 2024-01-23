@@ -87,7 +87,6 @@ const jwt = require('jsonwebtoken');
 const express = require('express');
 const app = express();
 const session = require('express-session');
-const requests = require('requests');
 
 const FBJS_URL = 'http://172.16.3.159:420/';
 const AUTH_URL = 'http://172.16.3.159:420/oauth';
