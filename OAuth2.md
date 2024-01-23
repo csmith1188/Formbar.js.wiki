@@ -21,11 +21,11 @@ const session = require('express-session');
 ```
 
 ### Authentication and Redirect URL
-The authentication URL is wherever you'd like to redirect to for verification/authentication. In this case, for Formbar.js, the URL would be something like this: 'http://127.0.0.1:420/oauth'. This authentication system can be used when creating a plugin (which is the recommended
+The authentication URL is wherever you'd like to redirect to for verification/authentication. In this case, for Formbar.js, the URL would be something like this: 'http://localhost:420/oauth'. This authentication system can be used when creating a plugin (which is the recommended
 usage of this API), you'd want to set AUTH_URL to whatever your plugin is for in order for it to authenticate the user in both the plugin and
 the server.
 ```JS
-const AUTH_URL = 'http://127.0.0.1:420/oauth'; // ... or the address to the instance of fbjs you wish to connect to
+const AUTH_URL = 'http://localhost:420/oauth'; // ... or the address to the instance of fbjs you wish to connect to
 ```
 When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion. This should be your login page.
 ```JS
@@ -88,8 +88,8 @@ const express = require('express');
 const app = express();
 const session = require('express-session');
 
-const FBJS_URL = 'http://172.16.3.159:420/';
-const AUTH_URL = 'http://172.16.3.159:420/oauth';
+const FBJS_URL = 'http://localhost:420/';
+const AUTH_URL = 'http://localhost:420/oauth';
 const THIS_URL = 'http://localhost:3000/login';
 const API_KEY = 'YOUR API KEY HERE';
 
