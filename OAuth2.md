@@ -89,7 +89,7 @@ const app = express();
 const session = require('express-session');
 
 const FBJS_URL = 'http://localhost:420/';
-const AUTH_URL = 'http://localhost:420/oauth';
+const AUTH_URL = FBJS_URL + 'oauth';
 const THIS_URL = 'http://localhost:3000/login';
 const API_KEY = 'YOUR API KEY HERE';
 
