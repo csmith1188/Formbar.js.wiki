@@ -13,3 +13,9 @@ This is used for mainly students, but the teacher can also use this. This is for
 ## Take Break
 
 Unlike the other features, this one is purely contained within the home screen. This is used for when students wish to request a break. When you click the Take Break button, a pop-up is displayed, with the options Bathroom and Other. Bathroom is selected by default. When Other is selected, a text box appears, prompting the user to include a reason for their break (for example, going to another teacher's room for something). When the user is finished their selection, they should hit the submit button, which will send the data to the Control Panel, where the teacher will approve or deny the request.
+
+##Checkboxes
+On the teacher control panel, teachers can now select students via a checkbox next to the students' names. This allows the teachers to select individual students to be able to reply to a poll. This for in case a teacher needs to poll only a specific student or a small group of students
+
+##Tags
+Tags allow teachers the ability to sort students into different groups, such as Freshman or Senior. This allows the teacher to create polls that only certain students can answer. This allows the teacher to ask questions to a group of students, without distracting other students who aren't involved.
