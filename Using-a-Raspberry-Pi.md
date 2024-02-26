@@ -22,4 +22,4 @@
 - `scp -r <source> <destination>` to transfer directories
 - `scp -P <port> <source> <destination>` to transfer files using a different port
   - On windows you need to use -P 22 which is the default port for it to work
-- Windows uses `pscp` instead of `scp`
+- Windows uses `pscp` instead of `scp` which does the same thing
