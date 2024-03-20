@@ -180,3 +180,26 @@ You must be logged into the class.
 | prompt        | String  | Any         | Indicates the weight of the poll. This value represents the contribution of the poll towards the final quiz score and pog meter.                                                                                                                                                                                                                                            |
 | weight        | Boolean | Any         | Indicates the weight of the poll. This value represents the contribution of the poll towards the final quiz score and pog meter.                                                                                                                                                                                                                                            |
 | blind         | Boolean | Any         | Indicates whether the poll is a blind poll. A value of true means the poll is blind (students can't see others' responses), while false means the poll is not blind.                                                                                                                                                                                                        |
+
+### API Permission Check
+Check a user has enough permissions to access an endpoint from their API key. This is used to check permissions for 3rd party API's.
+
+#### URL
+```GET /api/apiPermissionCheck```
+
+#### Authentication
+You must be logged into the class.
+
+#### Parameters
+| Parameter      | Type   | Description                                          |
+|----------------|--------|------------------------------------------------------|
+| api            | String | The API of the user you are checking permissions of. |
+| permissionType | String | The type of permission you are checking for          |
+
+#### Response
+| Status Code | Status                | Description                                                             |
+|-------------|-----------------------|-------------------------------------------------------------------------|
+| 200         | OK                    | An object with the property allowed set to true.                        |
+| 400         | Bad Request           | There's an issue with the provided parameters, it will return an error. |
+| 403         | Forbidden             | An object with the property reason which is why you are not allowed.    |
+| 500         | Internal Server Error | There was a error with the server.                                      |
