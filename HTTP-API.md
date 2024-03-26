@@ -8,7 +8,7 @@ const API_KEY = 'get ur own api key and put it here';
 You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/apikey`.
 ## Prepare header for API calls
 ```JS
-let newReq =
+let reqOptions =
 {
    method: 'GET',
    headers: {
@@ -19,7 +19,7 @@ let newReq =
 ```
 ## Make the GET request
 ```JS
-fetch(`${FBJS_URL}/me`, newReq)
+fetch(`${FBJS_URL}/me`, reqOptions)
    .then((response) => {
       // Convert received data to JSON
       return response.json();
