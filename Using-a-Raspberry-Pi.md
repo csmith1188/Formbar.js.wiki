@@ -7,6 +7,7 @@
 
 - Use Samba to connect to the Raspberry Pi file system remotely.
 	- [This how to connect to the Samba Server](https://ubuntu.com/tutorials/install-and-configure-samba#4-setting-up-user-accounts-and-connecting-to-share)
+  - You can also use the hostname to connect for example "\\\\pi\GitHub"
 
 ## Multiple Terminals (screen)
 - `screen` to start a new terminal
