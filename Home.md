@@ -3,7 +3,11 @@
 
 ## Features
 
-### Login and Logout Page
+
+***
+
+***
+> ### Login and Logout Page
 When logging in to the Formbar, the user will be sent to a screen with three different options. Log In, New Account, and Use as Guest.
 
 - Log In
@@ -18,7 +22,7 @@ Like the Log In page, the New Account page has two text boxes where you can inpu
 
 This feature is currently unavailable. When it is complete, more will be added to this section of the database.
 
-### Class Set Up
+> ### Class Set Up
 
 - Creating A Class (/createclass)
 
@@ -28,7 +32,7 @@ When you first log in (or sign up) as a teacher, you will be greeted with a page
 
 When you first log in (or sign up) as a student, you will be greeted with a page prompting you to join a class. Simply enter the class code provided to you by the teacher and hit the "Submit" button to join the class.
 
-### Home Page
+> ### Home Page
 
 After logging in, both teachers and students will see at the top of the screen 6 options: Formbar, Panel, Plugins, Leave Class, Logout, LM/DM, and only teachers can view and have access to the Manager tab.
 
@@ -44,7 +48,7 @@ The Formbar button will take the user to the default page for whoever the user i
 
 **LM/DM** switches between Light Mode and Dark Mode.
 
-### Control Panel
+> ### Control Panel
 
 The Control Panel is a page that allows the moderation of a class, creation of polls, and is only viewable with those who have permissions. It has its own mini Virtual Bar and is visible only when a poll is created. In the Control Panel you will see 4 rows of buttons; The Filter, Sort, Select, and Fast Poll.
 
@@ -73,6 +77,5 @@ Or if you would like to remove a tag you would press **Edit Tags**, type in the 
 Once you click **Custom** in the Fast Poll row, it will bring you to another page capable of creating custom polls. Enter a prompt and how many questions you want, by default questions will be given a letter if they are not given a name, and a prompt is required to star a poll.
 
 General Options allows you to make polls Multiple Answer, accept text responses, reset the names and colors you set to default, specify tags a user/Student needs in order to respond, make the poll a Blind Poll, and have the next poll only be respondable depending on the user/Students previous poll answer.
-
 
 
