@@ -32,6 +32,8 @@ When you first log in (or sign up) as a student, you will be greeted with a page
 
 After logging in, both teachers and students will see at the top of the screen 6 options: Formbar, Panel, Plugins, Leave Class, Logout, LM/DM, and only teachers can view and have access to the Manager tab.
 
+- Home Page Options
+
 The Formbar button will take the user to the default page for whoever the user is. Teachers will be taken to the Manager Panel, and students to the Virtual Bar (the page where you can vote can ask for bathroom breaks).
 
 The Panel button takes teachers to the Control Panel, students without permissions will be redirected back to the Virtual Bar on click.
@@ -44,4 +46,33 @@ LM/DM switches between Light Mode and Dark Mode.
 
 ### Control Panel
 
-The Control Panel Allows users is a page only viewable with those who have permissions. It has its own mini Virtual Bar and is visible only when a poll is created.
+The Control Panel is a page that allows the moderation of a class, creation of polls, and is only viewable with those who have permissions. It has its own mini Virtual Bar and is visible only when a poll is created. In the Control Panel you will see 4 rows of buttons; The Filter, Sort, Select, and Fast Poll.
+
+- Rows of Buttons
+
+**Filter** changes what students are currently visible below in the control panel depending on certain conditions. Such as if they responded to the poll or if they have any kind of ticket (Help or Bathroom).
+
+**Sort** will organize the users within the options displayed. Such as by Name, Poll Name, Poll Time, Help Time, or their permissions.
+
+**Select** currently does not have a function, and the buttons inside of the row do nothing.
+
+**Fast Poll** allows the creation of polls quickly by using presets, such as TUTD (Thumbs up/Thumbs Down), True/False, Done/Ready?, Multiple Choice, and Custom.
+
+- Tags
+
+Tags are customizable by the teacher and can be applied to any student. They allow quick recognition of certain users, sorting, and making polls respondable to only those who have certain tags.
+
+Tags can be set by clicking on a user at the bottom of the Control Panel. Once done you will see a tags button for the user and once clicked a screen will appear displaying all currently existing tags. By selecting the check mark besides a tag it will tie the user to that tag. 
+
+If there are no tags or you would like to create a new one you can press **Edit Tags**, type the name of the new tag, and press **Save**. 
+
+Or if you would like to remove a tag you would press **Edit Tags**, type in the name of an existing tag, and then **Remove Tag**.
+
+- Custom Polls
+
+Once you click **Custom** in the Fast Poll row, it will bring you to another page capable of creating custom polls. Enter a prompt and how many questions you want, by default questions will be given a letter if they are not given a name, and a prompt is required to star a poll.
+
+General Options allows you to make polls Multiple Answer, accept text responses, reset the names and colors you set to default, specify tags a user/Student needs in order to respond, make the poll a Blind Poll, and have the next poll only be respondable depending on the user/Students previous poll answer.
+
+
+
