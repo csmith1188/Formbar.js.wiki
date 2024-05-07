@@ -25,7 +25,6 @@ This feature is currently unavailable. When it is complete, more will be added t
 ***
 
 > ## Class Set Up
-
 ### Creating A Class (/createclass)
 
 When you first log in (or sign up) as a teacher, you will be greeted with a page prompting you to create a class if you do not already have one. Simply enter the name of the class into the text prompt and hit the "Create" button to create and join that class. If you have already created a class, you will see a drop down menu will all of the classes you've created so far, a button that says "Go", which will sign you into that class, and then the same prompt from before that you can use to create a new class. 
@@ -37,7 +36,6 @@ When you first log in (or sign up) as a student, you will be greeted with a page
 ***
 
 > ## Home Page
-
 After logging in, both teachers and students will see at the top of the screen 6 options: Formbar, Panel, Plugins, Leave Class, Logout, LM/DM, and only teachers can view and have access to the Manager tab.
 
 ### Home Page Options
@@ -55,7 +53,6 @@ The Formbar button will take the user to the default page for whoever the user i
 ***
 
 > ## Control Panel
-
 The Control Panel is a page that allows the moderation of a class, creation of polls, and is only viewable with those who have permissions. It has its own mini Virtual Bar and is visible only when a poll is created. In the Control Panel you will see 4 rows of buttons; The Filter, Sort, Select, and Fast Poll.
 
 ### Rows of Buttons
