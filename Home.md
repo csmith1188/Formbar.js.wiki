@@ -36,13 +36,13 @@ After logging in, both teachers and students will see at the top of the screen 6
 
 The Formbar button will take the user to the default page for whoever the user is. Teachers will be taken to the Manager Panel, and students to the Virtual Bar (the page where you can vote can ask for bathroom breaks).
 
-The Panel button takes teachers to the Control Panel, students without permissions will be redirected back to the Virtual Bar on click.
+**Panel** takes teachers to the Control Panel, students without permissions will be redirected back to the Virtual Bar on click.
 
-The Plugins button will take the user to a page with links set by the teacher to external websites.
+**Plugins** will take the user to a page with links set by the teacher to external websites.
 
-Leave Class and Logout do what they say.
+**Leave Class** and **Logout** do what they say.
 
-LM/DM switches between Light Mode and Dark Mode.
+**LM/DM** switches between Light Mode and Dark Mode.
 
 ### Control Panel
 
