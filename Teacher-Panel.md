@@ -12,6 +12,8 @@ First, after the class code, you have class filters and sorting options.
 - Under these sort and filter settings, there is a list of users logged into the class, including the teacher. 
 - Under each individual user is a drop-down menu that allows the teacher to change permissions, and a Delete User button. 
 - Within the drop-down menu, there are 4 options: Teacher, Bot, Student, Guest. When a student submits a help ticket, break ticket, or a poll, information related to those things will be shown under their name like: the reason for the break/help ticket, the time the tickets were submitted, and their response to the poll.
+- Also under each user is a button to open a form to display that user's tags. These tags are class specific and can help when deciding who can and cannot reply to polls. Additionally, on the form, the teacher can add and remove any tags they want.
+- Each student has a checkbox that can be left clicked to select that student to respond to a poll and right clicked to exclude them from the poll.
 
 ### Poll
 
@@ -22,7 +24,7 @@ First, after the class code, there are advanced options to create a poll, under 
 - You can also hit the "Change Answer Names" button again (now changed to "Reset Names") to reset the names you input, allowing you to re-input the names. 
 - Under the advanced options, there is another header labeled "Premade Polls:", which are default poll options you can set, which will run at the click of the respective poll option button. 
 - Under that, you will find a button that allows you to view previous polls. When you click this, it will take you to a screen that displays various buttons (depending on the number of polls that have been created so far), each labeled with a date the poll was run. When you click on a poll from this menu, it will display the poll and the results associated with the poll.
-
+- There is also a section to specify which tags are to be associated with that poll, and whether the students need those exact same tags or just to have the tags. If they have the correct tags, they can respond to the poll. If not, they will be able to see the virtual bar but cannot answer the poll.
 ### Make a Lesson
 
 First, after the class code, there is a button to choose a file and another to submit the file. 
