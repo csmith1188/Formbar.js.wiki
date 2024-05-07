@@ -21,7 +21,7 @@ Like the Log In page, the New Account page has two text boxes where you can inpu
 ### Use as Guest
 
 This feature is currently unavailable. When it is complete, more will be added to this section of the database.
-
+***
 > ## Class Set Up
 
 ### Creating A Class (/createclass)
@@ -31,7 +31,7 @@ When you first log in (or sign up) as a teacher, you will be greeted with a page
 ### Joining A Class (/selectclass)
 
 When you first log in (or sign up) as a student, you will be greeted with a page prompting you to join a class. Simply enter the class code provided to you by the teacher and hit the "Submit" button to join the class.
-
+***
 > ## Home Page
 
 After logging in, both teachers and students will see at the top of the screen 6 options: Formbar, Panel, Plugins, Leave Class, Logout, LM/DM, and only teachers can view and have access to the Manager tab.
@@ -47,7 +47,7 @@ The Formbar button will take the user to the default page for whoever the user i
 **Leave Class** and **Logout** do what they say.
 
 **LM/DM** switches between Light Mode and Dark Mode.
-
+***
 > ## Control Panel
 
 The Control Panel is a page that allows the moderation of a class, creation of polls, and is only viewable with those who have permissions. It has its own mini Virtual Bar and is visible only when a poll is created. In the Control Panel you will see 4 rows of buttons; The Filter, Sort, Select, and Fast Poll.
