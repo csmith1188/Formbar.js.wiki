@@ -10,25 +10,25 @@
 > ## Login and Logout Page
 When logging in to the Formbar, the user will be sent to a screen with three different options. Log In, New Account, and Use as Guest.
 
-- Log In
+### Log In
 
 This option shows two boxes to input your username and password to log into the Formbar. When attempting to log in, the user is also presented with a Forgot Username button. At the moment, this page does not exist, but when it is complete, we will update this wiki page to include the descriptions of its functions.
 
-- New Account
+### New Account
 
 Like the Log In page, the New Account page has two text boxes where you can input your username and password. After you have chosen them, you can click "Create Account" and be registered onto the Formbar. 
 
-- Use as Guest
+### Use as Guest
 
 This feature is currently unavailable. When it is complete, more will be added to this section of the database.
 
 > ## Class Set Up
 
-- Creating A Class (/createclass)
+### Creating A Class (/createclass)
 
 When you first log in (or sign up) as a teacher, you will be greeted with a page prompting you to create a class if you do not already have one. Simply enter the name of the class into the text prompt and hit the "Create" button to create and join that class. If you have already created a class, you will see a drop down menu will all of the classes you've created so far, a button that says "Go", which will sign you into that class, and then the same prompt from before that you can use to create a new class. 
 
-- Joining A Class (/selectclass)
+### Joining A Class (/selectclass)
 
 When you first log in (or sign up) as a student, you will be greeted with a page prompting you to join a class. Simply enter the class code provided to you by the teacher and hit the "Submit" button to join the class.
 
@@ -36,7 +36,7 @@ When you first log in (or sign up) as a student, you will be greeted with a page
 
 After logging in, both teachers and students will see at the top of the screen 6 options: Formbar, Panel, Plugins, Leave Class, Logout, LM/DM, and only teachers can view and have access to the Manager tab.
 
-- Home Page Options
+### Home Page Options
 
 The Formbar button will take the user to the default page for whoever the user is. Teachers will be taken to the Manager Panel, and students to the Virtual Bar (the page where you can vote can ask for bathroom breaks).
 
@@ -52,7 +52,7 @@ The Formbar button will take the user to the default page for whoever the user i
 
 The Control Panel is a page that allows the moderation of a class, creation of polls, and is only viewable with those who have permissions. It has its own mini Virtual Bar and is visible only when a poll is created. In the Control Panel you will see 4 rows of buttons; The Filter, Sort, Select, and Fast Poll.
 
-- Rows of Buttons
+### Rows of Buttons
 
 **Filter** changes what students are currently visible below in the control panel depending on certain conditions. Such as if they responded to the poll or if they have any kind of ticket (Help or Bathroom).
 
@@ -62,7 +62,7 @@ The Control Panel is a page that allows the moderation of a class, creation of p
 
 **Fast Poll** allows the creation of polls quickly by using presets, such as TUTD (Thumbs up/Thumbs Down), True/False, Done/Ready?, Multiple Choice, and Custom.
 
-- Tags
+### Tags
 
 Tags are customizable by the teacher and can be applied to any student. They allow quick recognition of certain users, sorting, and making polls respondable to only those who have certain tags.
 
@@ -72,7 +72,7 @@ If there are no tags or you would like to create a new one you can press **Edit 
 
 Or if you would like to remove a tag you would press **Edit Tags**, type in the name of an existing tag, and then **Remove Tag**.
 
-- Custom Polls
+### Custom Polls
 
 Once you click **Custom** in the Fast Poll row, it will bring you to another page capable of creating custom polls. Enter a prompt and how many questions you want, by default questions will be given a letter if they are not given a name, and a prompt is required to star a poll.
 
