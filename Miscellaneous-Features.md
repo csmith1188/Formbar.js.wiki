@@ -19,3 +19,8 @@ On the teacher control panel, teachers can now select students via a checkbox ne
 
 ##Tags
 Tags allow teachers the ability to sort students into different groups, such as Freshman or Senior. This allows the teacher to create polls that only certain students can answer. This allows the teacher to ask questions to a group of students, without distracting other students who aren't involved.
+
+##Light Mode / Dark Mode
+Formbar.js features a LM/DM button that changes the look of the Formbar site.
+
+
