@@ -36,3 +36,6 @@ First, after the class code, there is a button to choose a file and another to s
 First, after the class code, there are two text boxes and a submit button. 
 - The first text box is where the teacher can put the name of a plugin they want to access, while the second is the URL of the plugin. 
 - When the teacher hits the submit button, the plugin is added to the plugins page, which can be accessed from the home screen and top menu.
+
+### Permissions
+The teacher panel features multiple dropdown boxes that allow you to change who's allowed to do what. Ex: if you want the students to be able to play games, change the "Games" permission to "Students."
