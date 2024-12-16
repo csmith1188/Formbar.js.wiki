@@ -67,6 +67,31 @@ app.get('/', isAuthenticated, (req, res) => {
 });
 ```
 
+NOTE: In newer versions, you will be able to use a refresh token in order to get updates on the user's Formbar data. This refresh token expires every 14 days compared to the access tokens, which expire every 30 minutes. It's the application developer's job to utilize refresh tokens, and an example is provided below. This wiki page will be updated again once this is merged into the main branch.
+
+The following isAuthenticated function checks when the access token expires and promptly retrieves a new one using the user's refresh token.
+```JS
+function isAuthenticated(req, res, next) {
+    if (req.session.user) {
+        const tokenData = req.session.token;
+
+        try {
+            // Check if the token has expired
+            const currentTime = Math.floor(Date.now() / 1000);
+            if (tokenData.exp < currentTime) {
+                throw new Error('Token has expired');
+            }
+
+            next();
+        } catch (err) {
+            res.redirect(`${FBJS_URL}/oauth?refreshToken=${tokenData.refreshToken}&redirectURL=${THIS_URL}`);
+        }
+    } else {
+        res.redirect(`/login?redirectURL=${THIS_URL}`);
+    }
+}
+```
+
 ### Login Page
 This is what happens when the user tries to login. First, it checks if there is the query parameter of 'token'. This is used to check if there is a token present, which is carried over from the server side as said query parameter. If there is a token parameter present, then it decodes the token and stores it into a temporary variable. This is because every time the user reconnects to the server, there will be a new token generated. It then saves the entirety of the token data into a cookie, with only the username data being stored in another. From there, it redirects back to your homepage. If there is not a token, it redirects you to the server authentication page, with the query parameter of 'redirectURL' being given the THIS_URL variable from earlier, which should be your login page (or your page of choice). Example code:
 ```JS
