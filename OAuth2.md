@@ -67,7 +67,7 @@ app.get('/', isAuthenticated, (req, res) => {
 });
 ```
 
-NOTE: In newer versions, you will be able to use a refresh token in order to get updates on the user's Formbar data. This refresh token expires every 14 days compared to the access tokens, which expire every 30 minutes. It's the application developer's job to utilize refresh tokens, and an example is provided below. This wiki page will be updated again once this is merged into the main branch.
+NOTE: In newer versions, you will be able to use a refresh token in order to get updates on the user's Formbar data. This refresh token expires every 14 days compared to the access tokens, which expire every 30 minutes. This wiki page will be updated again once this is merged into the main branch, but an example is provided below.
 
 The following isAuthenticated function checks when the access token expires and promptly retrieves a new one using the user's refresh token.
 ```JS
