@@ -8,8 +8,9 @@ Before you begin, ensure you have the following installed on your computer:
 
 - **Node.js**: Download and install the latest version of Node from the Node.js Official Website at https://nodejs.org/.
 - **Git**: If you don’t have Git installed, install the latest version of Git from the Git Official Website at https://git-scm.com/.
+- **Google Cloud Project**: Create a Google Cloud project for Google Oauth. There will be steps to start a Google Cloud Project of your own.
 
-> Note: Installing Git is optional. There will be instructions for how to clone the repository without Git.
+> Note: Node.js is the only required prerequisite. There will be steps to work around the other prerequisites. 
 
 ## Steps to Set Up Formbar.js
 
@@ -40,10 +41,10 @@ Before you begin, ensure you have the following installed on your computer:
    npm i
    ```
 
-### 3. Set Up the `.env` File
+### 3. Setting Up `.env`: Email Verification
 > Note: This step is optional. It is only required for email verification. If you do not wish to use email verification, skipping this step will still allow for you to run Formbar.js locally.
 1. In the root directory of the project, copy the file named `.env-template` and rename it to `.env`.
-2. Open the `.env` file in a text editor and add the following variables:
+2. Open the `.env` file in a text editor and edit the following variables:
 
    ```env
    EMAIL_USER=your-email@example.com
@@ -55,7 +56,40 @@ Before you begin, ensure you have the following installed on your computer:
    - **EMAIL_PASSWORD**: Your email account password.
    - **LOCATION**: The IP address of your computer on the local network (e.g., `http://192.168.0.101`). Ensure you put in the right internet protocol for your location.
 
-### 4. Using the Application
+### 4. Set Up Google Oauth
+> Note: This step is optional. It is only required for Google Oauth. If you do not wish to use Google Oauth, skipping this step will still allow for you to run Formbar.js Locally
+
+**Setting Up _With_ a Previous Project**
+1. Go to the Google API Console at https://console.developers.google.com/
+2. Select your project.
+3. Navigate to the "Credentials" tab.
+4. Edit your OAuth 2.0 Client ID configuration.
+5. Add `http://localhost:420` or the URL you wish to use for Formbar as an authorized redirect URI.
+
+**Setting Up _Without_ a Previous Project**
+1. Go to the Google API Console at https://console.developers.google.com/.
+2. Create a new project.
+3. Enable the Google+ API.
+4. Set up the oauth consent screen.
+5. Create Oauth credentials.
+5. Add `http://localhost:420` or the URL you wish to use for Formbar as an authorized redirect URI.
+
+### 4. Setting Up `.env`: Google Oauth
+> Note: This step is optional. It is only required for Google Oauth. If you do not wish to use Google Oauth, skipping this step will still allow for you to run Formbar.js Locally
+
+1. If you have not already, in the root directory of the project, copy the file named `.env-template` and rename it to `.env`.
+2. Open the `.env` file in a text editor and edit the following variables:
+
+   ```env
+   CLIENT_ID=example-id.apps.googleusercontent.com
+   CLIENT_SECRET=example-client_secret
+   ```
+   Replace the placeholders with:
+   - **CLIENT_ID**: Your Google Project client ID
+   - **CLIENT_SECRET**: Your Google Project client secret
+   You will find these in your Google Oauth project.
+
+### 5. Using the Application
 
 **Starting**:
 
