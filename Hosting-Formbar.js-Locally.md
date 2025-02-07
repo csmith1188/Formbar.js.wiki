@@ -104,6 +104,24 @@ If everything is set up correctly, the application will start running. The termi
 
 In the same terminal you started Formbar in, press Ctrl+C to close the application.
 
+## Using Formbar Locally with Other Applications
+When testing Frombar locally with other local programs, be sure to include the CORS policy headers to allow requests from Formbar.
+An example of this in JS is:
+```js
+function createServer() {
+	const app = express();
+	const http = require("http").createServer(app);
+	const io = require("socket.io")(http, {
+		cors: {
+			origin: "*",
+			methods: ["GET", "POST"]
+		}
+	});
+
+	return { app, io, http };
+};
+```
+
 ## Troubleshooting
 - **Missing Dependencies**: Ensure you ran `npm i` in the correct directory.
 - **Port Issues**: If `localhost:420` doesn’t work, ensure no other service is using port `420`.
