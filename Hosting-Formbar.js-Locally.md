@@ -84,12 +84,12 @@ Before you begin, ensure you have the following installed on your computer:
 2. Open the `.env` file in a text editor and edit the following variables:
 
    ```env
-   CLIENT_ID=example-id.apps.googleusercontent.com
-   CLIENT_SECRET=example-client_secret
+   GOOGLE_CLIENT_ID=example-id.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=example-client_secret
    ```
    Replace the placeholders with:
-   - **CLIENT_ID**: Your Google Project client ID
-   - **CLIENT_SECRET**: Your Google Project client secret
+   - **GOOGLE_CLIENT_ID**: Your Google Project client ID
+   - **GOOGLE_CLIENT_SECRET**: Your Google Project client secret
    You will find these in your Google Oauth project.
 
 ### 5. Using the Application
