@@ -18,8 +18,7 @@ const API_KEY = 'get ur own api key and put it here';
 You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/apikey`.
 
 ## Prepare socket for API calls
-Set the Formbar url and api key with this.
-This will also try to connect to the Formbar.
+Set the Formbar URL and API key with this. This will attempt to connect to Formbar and authenticate with the API key provided.
 ```JS
 const socket = io(FORMBAR_URL, {
 	extraHeaders: {
@@ -29,14 +28,18 @@ const socket = io(FORMBAR_URL, {
 ```
 
 ## Connect to the Formbar
-Do this to detect when you connect
+To detect when you're connected, listen to the 'connect' event. This is not a Formbar-specific event, but it will tell you when the connection to Formbar is successfully established. From here, you can begin emitting and listening to various events. The example below retrieves the id of the current class that the user is active in.
 ```JS
 socket.on('connect', () => {
-	console.log('connected');
-	// This will get the class you are logged into.
-	socket.emit('getUserClass', { api: API_KEY });
+	console.log('Connected');
+	socket.emit('getActiveClass');
+});
+
+socket.on('setClass', (classId) => {
+	console.log(`The user is currently in the class with id ${classId}`);
 });
 ```
+
 This will check if there is a connection error and attempt to reconnect in 5 seconds.
 ```JS
 socket.on('connect_error', (error) => {
@@ -56,6 +59,7 @@ socket.on('connect_error', (error) => {
 This happens when Formbar sends your class back.
 If there is an error it will log it and try again in 5 seconds.
 If there is not an error and it returns your class it will join your class.
+NOTE: This socket event no longer exists as of the current DEV/RC branch. This page will need updated.
 ```JS
 socket.on('getUserClass', (userClass) => {
 	if (userClass.error) {
@@ -68,6 +72,7 @@ socket.on('getUserClass', (userClass) => {
 		socket.emit('joinRoom', classCode);
 	}
 });
+
 ```
 When the class ends, it leaves the class, and attempts to get your class again.
 ```JS
