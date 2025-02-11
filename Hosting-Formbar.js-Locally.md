@@ -62,17 +62,20 @@ Before you begin, ensure you have the following installed on your computer:
 **Setting Up _With_ a Previous Project**
 1. Go to the Google API Console at https://console.developers.google.com/
 2. Select your project.
-3. Navigate to the "Credentials" tab.
-4. Edit your OAuth 2.0 Client ID configuration.
-5. Add `http://localhost:420` or the URL you wish to use for Formbar as an authorized redirect URI.
+3. In your project, click `+ Enable APIs and Services`.
+4. Search for and enable the Google+ API.
+5. Navigate to the "Credentials" tab.
+6. Edit your OAuth 2.0 Client ID configuration.
+7. Add `http://localhost:420` or the URL you wish to use for Formbar as an authorized redirect URI.
 
 **Setting Up _Without_ a Previous Project**
 1. Go to the Google API Console at https://console.developers.google.com/.
 2. Create a new project.
-3. Enable the Google+ API.
-4. Set up the oauth consent screen.
-5. Create Oauth credentials.
-5. Add `http://localhost:420` or the URL you wish to use for Formbar as an authorized redirect URI.
+3. In your new project, click `+ Enable APIs and Services`.
+4. Search for and enable the Google+ API.
+5. Set up the oauth consent screen.
+6. Create Oauth credentials.
+7. Add `http://localhost:420` or the URL you wish to use for Formbar as an authorized redirect URI.
 
 ### 4. Setting Up `.env`: Google Oauth
 > Note: This step is optional. It is only required for Google Oauth. If you do not wish to use Google Oauth, skipping this step will still allow for you to run Formbar.js Locally
