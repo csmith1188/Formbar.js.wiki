@@ -204,6 +204,7 @@ socket.on('vbUpdate', (data) => {
 | `classBannedUsersUpdate` | TODO | Teacher Permissions | Sends the current banned users to the rest of the class. |
 | `managerUpdate` | _None_ | Manager Permissions | TODO |
 | `modechange` | TODO | Teacher Permissions | TODO |
+| `ipUpdate` | _None_ | Manager Permissions | TODO |
 
 ## Receiving events
 
@@ -220,3 +221,14 @@ socket.on('vbUpdate', (data) => {
 | `classBannedUsersUpdate` | TODO | Teacher Permissions | TODO |
 | `managerUpdate` | TODO | Manager Permissions | TODO |
 | `modechange` | TODO | Teacher Permissions | TODO |
+
+# IP Sockets
+
+## Sending events
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `changeIp` | TODO | Manager Permissions | TODO |
+| `addIp` | TODO | Manager Permissions | TODO |
+| `removeIp` | TODO | Manager Permissions | TODO |
+| `toggleIpList` | TODO | Manager Permissions | TODO |
