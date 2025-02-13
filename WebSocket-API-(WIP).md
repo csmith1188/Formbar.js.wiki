@@ -193,15 +193,15 @@ socket.on('vbUpdate', (data) => {
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `pollUpdate` | _None_ | Student Permissions | TODO |
+| `pollUpdate` | _None_ | Student Permissions | Sends the current class poll to the rest of the class. |
 | `modeUpdate` | _None_ | Student Permissions | TODO |
-| `quizUpdate` | _None_ | Student Permissions | TODO |
-| `lessonUpdate` | _None_ | Student Permissions | TODO |
-| `vbUpdate` | _None_ | Guest Permissions | TODO |
-| `customPollUpdate` | _None_ | Mod Permissions | TODO |
-| `pluginUpdate` | _None_ | Student Permissions | TODO |
-| `cpUpdate` | _None_ | Mod Permissions | TODO |
-| `classBannedUsersUpdate` | TODO | Teacher Permissions | TODO |
+| `quizUpdate` | _None_ | Student Permissions | Sends the current class quiz to the rest of the class. |
+| `lessonUpdate` | _None_ | Student Permissions | Sends the current class lesson to the rest of the class. |
+| `vbUpdate` | _None_ | Guest Permissions | Updates the virtual bar and sends the information to the rest of the class. |
+| `customPollUpdate` | TODO | Mod Permissions | Sends the custom polls to the selected user. |
+| `pluginUpdate` | _None_ | Student Permissions | Sends the current plugins in the class to the rest of the class. |
+| `cpUpdate` | _None_ | Mod Permissions | Sends the current class permissions to the rest of the class. |
+| `classBannedUsersUpdate` | TODO | Teacher Permissions | Sends the current banned users to the rest of the class. |
 | `managerUpdate` | _None_ | Manager Permissions | TODO |
 | `modechange` | TODO | Teacher Permissions | TODO |
 
@@ -213,7 +213,7 @@ socket.on('vbUpdate', (data) => {
 | `modeUpdate` | TODO | Student Permissions | TODO |
 | `quizUpdate` | TODO | Student Permissions | TODO |
 | `lessonUpdate` | TODO | Student Permissions | TODO |
-| `vbUpdate` | TODO | TODO | Guest Permissions |
+| `vbUpdate` | TODO | Guest Permissions | TODO |
 | `customPollUpdate` | TODO | Mod Permissions | TODO |
 | `pluginUpdate` | TODO | Student Permissions | TODO |
 | `cpUpdate` | TODO | Mod Permissions | TODO |
