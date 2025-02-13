@@ -112,24 +112,50 @@ socket.on('vbUpdate', (data) => {
 | `getActiveClass` | _None_ | Guest Permissions | Retrieves the class the user is currently in. |
 | `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. This is currently an echoing event, meaning it sends a response back with the same event name. This is subject to change. |
 
-## Listening events
-
 # User Sockets
+
+## Sending events
+
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `getOwnedClasses` | TODO | Teacher Permissions | Retrieves the classes that the user owns. |
-| `deleteUser` | TODO | Teacher Permissions | Retrieves the classes that the user owns. |
+| `deleteUser` | TODO | Manager Permissions | Deletes a user from Formbar. |
+| `logout` | TODO | Guest Permissions | Logs the current user out. |
 
 # Poll Sockets
 
 ## Sending events
+
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `startPoll` | TODO | Teacher Permissions | Starts a poll in the current class. |
 | `savePoll` | TODO | Teacher Permissions | Saves a custom poll to the database. |
-| `setPublicPoll` | TODO | Teacher Permissions |  |
+| `setPublicPoll` | TODO | Mod Permissions | TODO |
+| `previousPollDisplay` | TODO | Teacher Permissions | TODO |
+| `sharePollToUser` | TODO | Mod Permissions | TODO |
+| `removeUserPollShare` | TODO | Mod Permissions | TODO |
+| `removeClassPollShare` | TODO | Mod Permissions | TODO |
+| `getPollShareIds` | TODO | Mod Permissions | TODO |
+| `sharePollToClass` | TODO | Mod Permissions | TODO |
 
-## Listening events
+# Help Sockets
+
+## Sending events
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `help` | TODO | Guest Permissions | Sends a help ticket. |
+| `deleteTicket` | TODO | Mod Permissions | Deletes a student's help ticket. |
+
+# Break Sockets
+
+## Sending events
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `requestBreak` | TODO | Student Permissions | Requests a break with a reason in the current class. |
+| `approveBreak` | TODO | Mod Permissions | Approves a student's break requests. |
+| `endBreak` | TODO | Student Permissions | Ends the current student's break. |
 
 # Plugin Sockets
 
@@ -140,22 +166,20 @@ socket.on('vbUpdate', (data) => {
 | `removePlugin` | TODO | Teacher Permissions | Removes a plugin from the database. |
 | `changePlugin` | TODO | Teacher Permissions | Modifies a plugin in the database. |
 
-## Listening events
-
 # Tag Sockets
 
 ## Sending events
+
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `newTag` | TODO | Teacher Permissions | Adds a tag to the database for the class. |
 | `removeTag` | TODO | Teacher Permissions | Removes a tag from the database for the class. |
 | `saveTags` | TODO | Teacher Permissions | Saves a tag to a user in the class. |
 
-## Listening events
-
 # Timer Sockets
 
 ## Sending events
+
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `vbTimer` | TODO | Guest Permissions | TODO |
