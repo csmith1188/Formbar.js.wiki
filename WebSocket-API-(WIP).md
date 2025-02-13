@@ -185,3 +185,13 @@ socket.on('vbUpdate', (data) => {
 | `vbTimer` | TODO | Guest Permissions | TODO |
 | `timer` | TODO | Teacher Permissions | TODO |
 | `timerOn` | TODO | Teacher Permissions | Gets whether there is an active timer. This is an echoing event, meaning it sends a response back with the same event name. This is subject to change. |
+
+# Update Sockets
+
+## Sending events
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `pollUpdate` | TODO | TODO | TODO |
+| `pollUpdate` | TODO | TODO | TODO |
+| `pollUpdate` | TODO | TODO | TODO |
