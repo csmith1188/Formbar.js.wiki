@@ -98,3 +98,14 @@ socket.on('vbUpdate', (data) => {
 	console.log(data);
 });
 ```
+
+# Class Sockets
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `startClass` | _None_ | Teacher Permissions | Starts the class the user is currently in. |
+| `endClass` | _None_ | Teacher Permissions | Ends the class the the user is currently in. |
+| `leaveClass` | _None_ | Guest Permissions | Leaves the class session that the user is currently in. This will not completely remove the user from the classroom. |
+| `leaveClassroom` | _None_ | Guest Permissions | Leaves the classroom the user is currently in. This will completely remove the user from the classroom. |
+| `getActiveClass` | _None_ | Guest Permissions | Retrieves the class the user is currently in. |
+| `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. |
