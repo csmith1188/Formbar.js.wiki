@@ -111,6 +111,7 @@ socket.on('vbUpdate', (data) => {
 | `leaveClassroom` | _None_ | Guest Permissions | Leaves the classroom the user is currently in. This will completely remove the user from the classroom. |
 | `getActiveClass` | _None_ | Guest Permissions | Retrieves the class the user is currently in. |
 | `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. This is currently an echoing event, meaning it sends a response back with the same event name. This is subject to change. |
+| `doStep` | TODO | Mod Permissions | TODO |
 
 # User Sockets
 
@@ -192,10 +193,30 @@ socket.on('vbUpdate', (data) => {
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `pollUpdate` | TODO | TODO | TODO |
-| `pollUpdate` | TODO | TODO | TODO |
-| `pollUpdate` | TODO | TODO | TODO |
-| `pollUpdate` | TODO | TODO | TODO |
-| `pollUpdate` | TODO | TODO | TODO |
-| `pollUpdate` | TODO | TODO | TODO |
-| `pollUpdate` | TODO | TODO | TODO |
+| `pollUpdate` | _None_ | Student Permissions | TODO |
+| `modeUpdate` | _None_ | Student Permissions | TODO |
+| `quizUpdate` | _None_ | Student Permissions | TODO |
+| `lessonUpdate` | _None_ | Student Permissions | TODO |
+| `vbUpdate` | _None_ | Guest Permissions | TODO |
+| `customPollUpdate` | _None_ | Mod Permissions | TODO |
+| `pluginUpdate` | _None_ | Student Permissions | TODO |
+| `cpUpdate` | _None_ | Mod Permissions | TODO |
+| `classBannedUsersUpdate` | TODO | Teacher Permissions | TODO |
+| `managerUpdate` | _None_ | Manager Permissions | TODO |
+| `modechange` | TODO | Teacher Permissions | TODO |
+
+## Receiving events
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `pollUpdate` | TODO | Student Permissions | TODO |
+| `modeUpdate` | TODO | Student Permissions | TODO |
+| `quizUpdate` | TODO | Student Permissions | TODO |
+| `lessonUpdate` | TODO | Student Permissions | TODO |
+| `vbUpdate` | TODO | TODO | Guest Permissions |
+| `customPollUpdate` | TODO | Mod Permissions | TODO |
+| `pluginUpdate` | TODO | Student Permissions | TODO |
+| `cpUpdate` | TODO | Mod Permissions | TODO |
+| `classBannedUsersUpdate` | TODO | Teacher Permissions | TODO |
+| `managerUpdate` | TODO | Manager Permissions | TODO |
+| `modechange` | TODO | Teacher Permissions | TODO |
