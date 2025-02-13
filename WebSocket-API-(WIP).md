@@ -195,3 +195,7 @@ socket.on('vbUpdate', (data) => {
 | `pollUpdate` | TODO | TODO | TODO |
 | `pollUpdate` | TODO | TODO | TODO |
 | `pollUpdate` | TODO | TODO | TODO |
+| `pollUpdate` | TODO | TODO | TODO |
+| `pollUpdate` | TODO | TODO | TODO |
+| `pollUpdate` | TODO | TODO | TODO |
+| `pollUpdate` | TODO | TODO | TODO |
