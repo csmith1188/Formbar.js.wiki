@@ -101,6 +101,8 @@ socket.on('vbUpdate', (data) => {
 
 # Class Sockets
 
+## Sending events
+
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `startClass` | _None_ | Teacher Permissions | Starts the class the user is currently in. |
@@ -108,4 +110,28 @@ socket.on('vbUpdate', (data) => {
 | `leaveClass` | _None_ | Guest Permissions | Leaves the class session that the user is currently in. This will not completely remove the user from the classroom. |
 | `leaveClassroom` | _None_ | Guest Permissions | Leaves the classroom the user is currently in. This will completely remove the user from the classroom. |
 | `getActiveClass` | _None_ | Guest Permissions | Retrieves the class the user is currently in. |
-| `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. |
+| `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. This is currently an echoing event, meaning it sends a response back with the same event name. This is subject to change. |
+
+## Listening events
+
+# Poll Sockets
+
+## Sending events
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `startPoll` | TODO | Teacher Permissions | Starts a poll in the current class. |
+| `savePoll` | TODO | Teacher Permissions | Saves a custom poll to the database. |
+| `setPublicPoll` | TODO | Teacher Permissions |  |
+
+## Listening events
+
+# Plugin Sockets
+
+## Sending events
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `addPlugin` | TODO | Teacher Permissions | Adds a plugin to the database. |
+| `removePlugin` | TODO | Teacher Permissions | Removes a plugin from the database. |
+| `changePlugin` | TODO | Teacher Permissions | Modifies a plugin in the database. |
+
+## Listening events
