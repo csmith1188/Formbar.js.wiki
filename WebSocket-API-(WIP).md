@@ -114,6 +114,12 @@ socket.on('vbUpdate', (data) => {
 
 ## Listening events
 
+# User Sockets
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `getOwnedClasses` | TODO | Teacher Permissions | Retrieves the classes that the user owns. |
+| `deleteUser` | TODO | Teacher Permissions | Retrieves the classes that the user owns. |
+
 # Poll Sockets
 
 ## Sending events
@@ -135,3 +141,23 @@ socket.on('vbUpdate', (data) => {
 | `changePlugin` | TODO | Teacher Permissions | Modifies a plugin in the database. |
 
 ## Listening events
+
+# Tag Sockets
+
+## Sending events
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `newTag` | TODO | Teacher Permissions | Adds a tag to the database for the class. |
+| `removeTag` | TODO | Teacher Permissions | Removes a tag from the database for the class. |
+| `saveTags` | TODO | Teacher Permissions | Saves a tag to a user in the class. |
+
+## Listening events
+
+# Timer Sockets
+
+## Sending events
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `vbTimer` | TODO | Guest Permissions | TODO |
+| `timer` | TODO | Teacher Permissions | TODO |
+| `timerOn` | TODO | Teacher Permissions | Gets whether there is an active timer. This is an echoing event, meaning it sends a response back with the same event name. This is subject to change. |
