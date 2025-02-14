@@ -126,7 +126,7 @@ Any permission level.
 Shows class's data.
 
 #### URL
-```GET /class/{classCode}```
+```GET /class/{classId}```
 
 #### Authentication
 You must be a student and logged into the class.
@@ -150,7 +150,7 @@ You must be a student and logged into the class.
 Shows all of a class's students.
 
 #### URL
-```GET /class/{classCode}/students```
+```GET /class/{classId}/students```
 
 #### Authentication
 You must be a student and logged into the class.
@@ -167,7 +167,7 @@ Show a class's polls
 You must be logged into the class.
 
 #### URL
-```GET /class/{classCode}/poll```
+```GET /class/{classId}/poll```
 
 
 #### Response
