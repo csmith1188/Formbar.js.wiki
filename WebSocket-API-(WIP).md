@@ -111,7 +111,7 @@ socket.on('vbUpdate', (data) => {
 | `leaveClassroom` | _None_ | Guest Permissions | Leaves the classroom the user is currently in. This will completely remove the user from the classroom. |
 | `getActiveClass` | _None_ | Guest Permissions | Retrieves the class the user is currently in. |
 | `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. |
-| `doStep` | Index: Number, the index of the step to execute. | Mod Permissions | Begins the step in the classroom at the index specified. Example: Creating a poll or lesson. |
+| `doStep` | Index: Number | Mod Permissions | Begins the step in the classroom at the index specified. Example: Creating a poll or lesson. |
 
 # User Sockets
 
@@ -173,9 +173,9 @@ socket.on('vbUpdate', (data) => {
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `newTag` | TODO | Teacher Permissions | Adds a tag to the database for the class. |
-| `removeTag` | TODO | Teacher Permissions | Removes a tag from the database for the class. |
-| `saveTags` | TODO | Teacher Permissions | Saves a tag to a user in the class. |
+| `newTag` | tagName: String | Teacher Permissions | Adds a tag to the database for the class. |
+| `removeTag` | tagName: String | Teacher Permissions | Removes a tag from the database for the class. |
+| `saveTags` | studentId: Number<br> tags: String[]<br> username: String | Teacher Permissions | Saves a tag to a user in the class. |
 
 # Timer Sockets
 
@@ -185,7 +185,14 @@ socket.on('vbUpdate', (data) => {
 |------------|------------|--------------|-------------|
 | `vbTimer` | TODO | Guest Permissions | TODO |
 | `timer` | TODO | Teacher Permissions | TODO |
-| `timerOn` | TODO | Teacher Permissions | Gets whether there is an active timer. |
+| `timerOn` | _None_ | Teacher Permissions | Gets whether there is an active timer. |
+
+## Receiving events
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `vbTimer` | newTimeData: TODO | Guest Permissions | TODO |
+| `timerOn` | time: Boolean | Teacher Permissions | Returns whether or not there is an active timer. |
 
 # Update Sockets
 
@@ -196,28 +203,27 @@ socket.on('vbUpdate', (data) => {
 | `pollUpdate` | _None_ | Student Permissions | Sends the current class poll to the rest of the class. |
 | `modeUpdate` | _None_ | Student Permissions | TODO |
 | `quizUpdate` | _None_ | Student Permissions | Sends the current class quiz to the rest of the class. |
-| `lessonUpdate` | _None_ | Student Permissions | Sends the current class lesson to the rest of the class. |
+| `lessonUpdate` | _None_ | Student Permissions | Sends the current class lesson to the rest of the class. NOTE: This is currently non-functional. |
 | `vbUpdate` | _None_ | Guest Permissions | Updates the virtual bar and sends the information to the rest of the class. |
 | `customPollUpdate` | TODO | Mod Permissions | Sends the custom polls to the selected user. |
 | `pluginUpdate` | _None_ | Student Permissions | Sends the current plugins in the class to the rest of the class. |
 | `cpUpdate` | _None_ | Mod Permissions | Sends the current class permissions to the rest of the class. |
 | `classBannedUsersUpdate` | TODO | Teacher Permissions | Sends the current banned users to the rest of the class. |
-| `managerUpdate` | _None_ | Manager Permissions | TODO |
+| `managerUpdate` | _None_ | Manager Permissions | Retrieves all the information needed for managers. |
 | `modechange` | TODO | Teacher Permissions | TODO |
-| `ipUpdate` | _None_ | Manager Permissions | TODO |
+| `ipUpdate` | _None_ | Manager Permissions | Updates the whitelist and blacklist list for ips. |
 
 ## Receiving events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `pollUpdate` | TODO | Student Permissions | TODO |
-| `modeUpdate` | TODO | Student Permissions | TODO |
-| `quizUpdate` | TODO | Student Permissions | TODO |
-| `lessonUpdate` | TODO | Student Permissions | TODO |
-| `vbUpdate` | TODO | Guest Permissions | TODO |
+| `pollUpdate` | newPoll: TODO | Student Permissions | TODO |
+| `modeUpdate` | newMode: TODO | Student Permissions | TODO |
+| `quizUpdate` | newQuiz: TODO | Student Permissions | TODO |
+| `vbUpdate` | newPollsData: TODO | Guest Permissions | TODO |
 | `customPollUpdate` | TODO | Mod Permissions | TODO |
 | `pluginUpdate` | TODO | Student Permissions | TODO |
-| `cpUpdate` | TODO | Mod Permissions | TODO |
+| `cpUpdate` | newClassroom: TODO | Mod Permissions | TODO |
 | `classBannedUsersUpdate` | TODO | Teacher Permissions | TODO |
 | `managerUpdate` | TODO | Manager Permissions | TODO |
 | `modechange` | TODO | Teacher Permissions | TODO |
@@ -228,7 +234,7 @@ socket.on('vbUpdate', (data) => {
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `changeIp` | TODO | Manager Permissions | TODO |
-| `addIp` | TODO | Manager Permissions | TODO |
-| `removeIp` | TODO | Manager Permissions | TODO |
-| `toggleIpList` | TODO | Manager Permissions | TODO |
+| `addIp` | type: String ("whitelist" or "blacklist")<br> ip: String | Manager Permissions | Adds an IP to the whitelist or blacklist. |
+| `removeIp` | type: String ("whitelist" or "blacklist")<br> id: Number | Manager Permissions | Removes an IP from the whitelist or blacklist. |
+| `changeIp` | type: String ("whitelist" or "blacklist")<br> id: Number<br> ip: String | Manager Permissions | Changes an IP on the whitelist or blacklist list. |
+| `toggleIpList` | type: String ("whitelistt" or "blacklist") | Manager Permissions | Toggles the IP list between whitelist and blacklist. |
