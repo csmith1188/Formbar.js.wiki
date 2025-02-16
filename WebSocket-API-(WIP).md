@@ -237,4 +237,4 @@ socket.on('vbUpdate', (data) => {
 | `addIp` | type: String ("whitelist" or "blacklist")<br> ip: String | Manager Permissions | Adds an IP to the whitelist or blacklist. |
 | `removeIp` | type: String ("whitelist" or "blacklist")<br> id: Number | Manager Permissions | Removes an IP from the whitelist or blacklist. |
 | `changeIp` | type: String ("whitelist" or "blacklist")<br> id: Number<br> ip: String | Manager Permissions | Changes an IP on the whitelist or blacklist list. |
-| `toggleIpList` | type: String ("whitelistt" or "blacklist") | Manager Permissions | Toggles the IP list between whitelist and blacklist. |
+| `toggleIpList` | type: String ("whitelist" or "blacklist") | Manager Permissions | Toggles the IP list between whitelist and blacklist. |
