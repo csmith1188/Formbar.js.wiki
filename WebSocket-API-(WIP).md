@@ -104,14 +104,14 @@ socket.on('vbUpdate', (data) => {
 ## Sending events
 
 | Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
+|------------|------------|-------------|-------------|
 | `startClass` | _None_ | Teacher Permissions | Starts the class the user is currently in. |
 | `endClass` | _None_ | Teacher Permissions | Ends the class the the user is currently in. |
 | `leaveClass` | _None_ | Guest Permissions | Leaves the class session that the user is currently in. This will not completely remove the user from the classroom. |
 | `leaveClassroom` | _None_ | Guest Permissions | Leaves the classroom the user is currently in. This will completely remove the user from the classroom. |
 | `getActiveClass` | _None_ | Guest Permissions | Retrieves the class the user is currently in. |
-| `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. This is currently an echoing event, meaning it sends a response back with the same event name. This is subject to change. |
-| `doStep` | TODO | Mod Permissions | TODO |
+| `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. |
+| `doStep` | Index: Number, the index of the step to execute. | Mod Permissions | Begins the step in the classroom at the index specified. Example: Creating a poll or lesson. |
 
 # User Sockets
 
@@ -119,9 +119,9 @@ socket.on('vbUpdate', (data) => {
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `getOwnedClasses` | TODO | Teacher Permissions | Retrieves the classes that the user owns. |
-| `deleteUser` | TODO | Manager Permissions | Deletes a user from Formbar. |
-| `logout` | TODO | Guest Permissions | Logs the current user out. |
+| `getOwnedClasses` | username: String | Teacher Permissions | Retrieves the classes that the user owns. |
+| `deleteUser` | userId: Number | Manager Permissions | Deletes a user from Formbar. |
+| `logout` | _None_ | Guest Permissions | Logs the current user out. |
 
 # Poll Sockets
 
@@ -145,8 +145,8 @@ socket.on('vbUpdate', (data) => {
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `help` | TODO | Guest Permissions | Sends a help ticket. |
-| `deleteTicket` | TODO | Mod Permissions | Deletes a student's help ticket. |
+| `help` | reason: String | Guest Permissions | Sends a help ticket with a reason. |
+| `deleteTicket` | username: String | Mod Permissions | Deletes a student's help ticket. |
 
 # Break Sockets
 
@@ -154,18 +154,18 @@ socket.on('vbUpdate', (data) => {
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `requestBreak` | TODO | Student Permissions | Requests a break with a reason in the current class. |
-| `approveBreak` | TODO | Mod Permissions | Approves a student's break requests. |
-| `endBreak` | TODO | Student Permissions | Ends the current student's break. |
+| `requestBreak` | reason: String | Student Permissions | Requests a break with a reason in the current class. |
+| `approveBreak` | isApproved: Boolean<br> username: String | Mod Permissions | Approves a student's break request. |
+| `endBreak` | _None_ | Student Permissions | Ends the current student's break. |
 
 # Plugin Sockets
 
 ## Sending events
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `addPlugin` | TODO | Teacher Permissions | Adds a plugin to the database. |
-| `removePlugin` | TODO | Teacher Permissions | Removes a plugin from the database. |
-| `changePlugin` | TODO | Teacher Permissions | Modifies a plugin in the database. |
+| `addPlugin` | name: String<br> url: String | Teacher Permissions | Adds a plugin to the database. |
+| `removePlugin` | pluginId: Number | Teacher Permissions | Removes a plugin from the database. |
+| `changePlugin` | pluginId: Number<br> name: String<br> url: String | Teacher Permissions | Modifies a plugin in the database. |
 
 # Tag Sockets
 
@@ -185,7 +185,7 @@ socket.on('vbUpdate', (data) => {
 |------------|------------|--------------|-------------|
 | `vbTimer` | TODO | Guest Permissions | TODO |
 | `timer` | TODO | Teacher Permissions | TODO |
-| `timerOn` | TODO | Teacher Permissions | Gets whether there is an active timer. This is an echoing event, meaning it sends a response back with the same event name. This is subject to change. |
+| `timerOn` | TODO | Teacher Permissions | Gets whether there is an active timer. |
 
 # Update Sockets
 
