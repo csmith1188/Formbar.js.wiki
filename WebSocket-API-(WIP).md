@@ -57,20 +57,10 @@ socket.on('connect_error', (error) => {
 });
 ```
 This happens when Formbar sends your class back.
-If there is an error it will log it and try again in 5 seconds.
-If there is not an error and it returns your class it will join your class.
-NOTE: This socket event no longer exists as of the current DEV/RC branch. This page will need updated.
 ```JS
-socket.on('getUserClass', (userClass) => {
-	if (userClass.error) {
-		console.log(userClass.error);
-		setTimeout(() => {
-			socket.emit('getUserClass', { api: API_KEY });
-		}, 5000);
-	} else if (userClass) {
-		classCode = userClass;
-		socket.emit('joinRoom', classCode);
-	}
+let classId = 0;
+socket.on('setClass', (classId) => {
+	classId = userClass;
 });
 
 ```
@@ -113,6 +103,12 @@ socket.on('vbUpdate', (data) => {
 | `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. |
 | `doStep` | Index: Number | Mod Permissions | Begins the step in the classroom at the index specified. Example: Creating a poll or lesson. |
 
+## Receiving events
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|-------------|-------------|
+| `setClass` | classId: Number | Guest Permissions | Retrieves the current class ID the user is active in. This gets sent after emitting `getActiveClass` as well as any time the user joins a class session. |
+
 # User Sockets
 
 ## Sending events
@@ -130,7 +126,7 @@ socket.on('vbUpdate', (data) => {
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `startPoll` | TODO | Teacher Permissions | Starts a poll in the current class. |
-| `savePoll` | TODO | Teacher Permissions | Saves a custom poll to the database. |
+| `savePoll` | poll: TODO<br> pollId: Number | Teacher Permissions | Saves a custom poll to the database. |
 | `setPublicPoll` | TODO | Mod Permissions | TODO |
 | `previousPollDisplay` | TODO | Teacher Permissions | TODO |
 | `sharePollToUser` | TODO | Mod Permissions | TODO |
@@ -138,6 +134,12 @@ socket.on('vbUpdate', (data) => {
 | `removeClassPollShare` | TODO | Mod Permissions | TODO |
 | `getPollShareIds` | TODO | Mod Permissions | TODO |
 | `sharePollToClass` | TODO | Mod Permissions | TODO |
+
+## Receiving events
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `startPoll` | _None_ | Guest Permissions | Alerts the client that a poll has started. |
 
 # Help Sockets
 
@@ -202,7 +204,7 @@ socket.on('vbUpdate', (data) => {
 |------------|------------|--------------|-------------|
 | `pollUpdate` | _None_ | Student Permissions | Sends the current class poll to the rest of the class. |
 | `modeUpdate` | _None_ | Student Permissions | TODO |
-| `quizUpdate` | _None_ | Student Permissions | Sends the current class quiz to the rest of the class. |
+| `quizUpdate` | _None_ | Student Permissions | Sends the current class quiz to the rest of the class. NOTE: This is currently non-functional. |
 | `lessonUpdate` | _None_ | Student Permissions | Sends the current class lesson to the rest of the class. NOTE: This is currently non-functional. |
 | `vbUpdate` | _None_ | Guest Permissions | Updates the virtual bar and sends the information to the rest of the class. |
 | `customPollUpdate` | TODO | Mod Permissions | Sends the custom polls to the selected user. |
@@ -210,23 +212,22 @@ socket.on('vbUpdate', (data) => {
 | `cpUpdate` | _None_ | Mod Permissions | Sends the current class permissions to the rest of the class. |
 | `classBannedUsersUpdate` | TODO | Teacher Permissions | Sends the current banned users to the rest of the class. |
 | `managerUpdate` | _None_ | Manager Permissions | Retrieves all the information needed for managers. |
-| `modechange` | TODO | Teacher Permissions | TODO |
+| `modeChange` | TODO | Teacher Permissions | Changes the mode that the class is currently in. |
 | `ipUpdate` | _None_ | Manager Permissions | Updates the whitelist and blacklist list for ips. |
 
 ## Receiving events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `pollUpdate` | newPoll: TODO | Student Permissions | TODO |
-| `modeUpdate` | newMode: TODO | Student Permissions | TODO |
-| `quizUpdate` | newQuiz: TODO | Student Permissions | TODO |
-| `vbUpdate` | newPollsData: TODO | Guest Permissions | TODO |
-| `customPollUpdate` | TODO | Mod Permissions | TODO |
-| `pluginUpdate` | TODO | Student Permissions | TODO |
-| `cpUpdate` | newClassroom: TODO | Mod Permissions | TODO |
-| `classBannedUsersUpdate` | TODO | Teacher Permissions | TODO |
-| `managerUpdate` | TODO | Manager Permissions | TODO |
-| `modechange` | TODO | Teacher Permissions | TODO |
+| `pollUpdate` | newPoll: TODO | Student Permissions | Sends the client new poll data. |
+| `modeUpdate` | newMode: TODO | Student Permissions | Sends the client the new mode that the class is in. |
+| `quizUpdate` | newQuiz: TODO | Student Permissions | Sends the client new class quiz data. |
+| `vbUpdate` | newPollsData: TODO | Guest Permissions | Sends the client new virtual bar data. |
+| `customPollUpdate` | TODO | Mod Permissions | Sends the client new custom poll data. |
+| `pluginUpdate` | TODO | Student Permissions | Sends the client new plugin data. |
+| `cpUpdate` | newClassroom: TODO | Mod Permissions | Sends the client new class permission data. |
+| `classBannedUsersUpdate` | TODO | Teacher Permissions | Sends the client an updated banned users list. |
+| `managerUpdate` | TODO | Manager Permissions | Sends the client data needed for the manager panel. |
 
 # IP Sockets
 
