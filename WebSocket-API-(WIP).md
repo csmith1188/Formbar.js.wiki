@@ -125,15 +125,15 @@ socket.on('vbUpdate', (data) => {
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `startPoll` | TODO | Teacher Permissions | Starts a poll in the current class. |
+| `startPoll` | responseNumber: Number<br> responseTextBox: Number<br> pollPrompt: String<br> polls: TODO<br>  | Teacher Permissions | Starts a poll in the current class. |
 | `savePoll` | poll: TODO<br> pollId: Number | Teacher Permissions | Saves a custom poll to the database. |
-| `setPublicPoll` | TODO | Mod Permissions | TODO |
-| `previousPollDisplay` | TODO | Teacher Permissions | TODO |
-| `sharePollToUser` | TODO | Mod Permissions | TODO |
-| `removeUserPollShare` | TODO | Mod Permissions | TODO |
-| `removeClassPollShare` | TODO | Mod Permissions | TODO |
-| `getPollShareIds` | TODO | Mod Permissions | TODO |
-| `sharePollToClass` | TODO | Mod Permissions | TODO |
+| `setPublicPoll` | pollId: Number<br> value: TODO | Mod Permissions | TODO |
+| `previousPollDisplay` | pollIndex: Number | Teacher Permissions | TODO |
+| `sharePollToUser` | pollId: Number<br> username: String | Mod Permissions | TODO |
+| `removeUserPollShare` | pollId: Number<br> userId: Number| Mod Permissions | TODO |
+| `removeClassPollShare` | pollId: Number<br> classId: Number | Mod Permissions | TODO |
+| `getPollShareIds` | pollId: Number | Mod Permissions | TODO |
+| `sharePollToClass` | pollId: Number<br> classId: Number | Mod Permissions | TODO |
 
 ## Receiving events
 
@@ -185,15 +185,15 @@ socket.on('vbUpdate', (data) => {
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `vbTimer` | TODO | Guest Permissions | TODO |
-| `timer` | TODO | Teacher Permissions | TODO |
+| `vbTimer` | TODO | Guest Permissions | Asks for the timer data for the virtual bar. |
+| `timer` | startTime: Number<br> active: Boolean<br> sound: Boolean | Teacher Permissions | Starts a timer. |
 | `timerOn` | _None_ | Teacher Permissions | Gets whether there is an active timer. |
 
 ## Receiving events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `vbTimer` | newTimeData: TODO | Guest Permissions | TODO |
+| `vbTimer` | newTimeData: TODO | Guest Permissions | Retrieves the current timer data for the virtual bar. |
 | `timerOn` | time: Boolean | Teacher Permissions | Returns whether or not there is an active timer. |
 
 # Update Sockets
@@ -203,7 +203,7 @@ socket.on('vbUpdate', (data) => {
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `pollUpdate` | _None_ | Student Permissions | Sends the current class poll to the rest of the class. |
-| `modeUpdate` | _None_ | Student Permissions | TODO |
+| `modeUpdate` | _None_ | Student Permissions | Sends the current class mode to the rest of the class. |
 | `quizUpdate` | _None_ | Student Permissions | Sends the current class quiz to the rest of the class. NOTE: This is currently non-functional. |
 | `lessonUpdate` | _None_ | Student Permissions | Sends the current class lesson to the rest of the class. NOTE: This is currently non-functional. |
 | `vbUpdate` | _None_ | Guest Permissions | Updates the virtual bar and sends the information to the rest of the class. |
