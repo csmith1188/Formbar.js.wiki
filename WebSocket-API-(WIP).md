@@ -101,8 +101,6 @@ socket.emit("pollResp", "True")
 
 # Socket Documentation
 
-```
-
 # Class Sockets
 
 ## Sending events
