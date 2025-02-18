@@ -126,6 +126,7 @@ socket.on('vbUpdate', (data) => {
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `startPoll` | responseNumber: Number<br> responseTextBox: Number<br> pollPrompt: String<br> polls: TODO<br>  | Teacher Permissions | Starts a poll in the current class. |
+| `pollResp` | response: String<br> textResponse: String | Student Permissions | Responds to a poll in the current class. |
 | `savePoll` | poll: TODO<br> pollId: Number | Teacher Permissions | Saves a custom poll to the database. |
 | `setPublicPoll` | pollId: Number<br> value: TODO | Mod Permissions | TODO |
 | `previousPollDisplay` | pollIndex: Number | Teacher Permissions | TODO |
