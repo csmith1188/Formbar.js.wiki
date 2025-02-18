@@ -47,23 +47,26 @@ socket.on('connect_error', (error) => {
 		"xhr poll error" is just the error it give when it can't connect,
 		which is usually when the Formbar is not on or you are not on the same network.
 	*/
-	if (error.message == 'xhr poll error') console.log('no connection');
-	// This is an error from the Formbar such as "not a valid API key".
-	else console.log(error.message);
+	if (error.message == 'xhr poll error') {
+            console.log('no connection');
+	else {
+            console.log(error.message);
+         
 
 	setTimeout(() => {
 		socket.connect();
 	}, 5000);
 });
 ```
-This happens when Formbar sends your class back.
+
+This happens when Formbar sends your class back after using the `getActiveClass` event.
 ```JS
 let classId = 0;
 socket.on('setClass', (classId) => {
 	classId = userClass;
 });
-
 ```
+
 When the class ends, it leaves the class, and attempts to get your class again.
 ```JS
 socket.on('classEnded', () => {
@@ -73,7 +76,7 @@ socket.on('classEnded', () => {
 });
 ```
 
-## Make the a request
+## Making a request
 Emit the data you are trying to get when you join the class. In this example I will be using vbUpdate.
 ```JS
 socket.on('joinRoom', (classCode) => {
@@ -82,11 +85,22 @@ socket.on('joinRoom', (classCode) => {
 	}
 });
 ```
+
 This is how you get the data after you request it.
 ```JS
 socket.on('vbUpdate', (data) => {
 	console.log(data);
 });
+
+# Sending poll responses
+
+This is how you can send a poll response when there's an active poll in the classroom. NOTE: This requires you to be logged into the class on a web browser. Below shows answering a true or false poll. If there's a text option in the poll, then you can use a third argument in order to send a text response.
+```JS
+socket.emit("pollResp", "True")
+```
+
+# Socket Documentation
+
 ```
 
 # Class Sockets
