@@ -40,6 +40,32 @@ socket.on('setClass', (classId) => {
 });
 ```
 
+## Making a request
+Firstly, we're going to emit an event to join a class session. This requires the user to be in the classroom before making the request. To join a classroom for the first time, you would use the `joinClassroom` event with a class code instead.
+NOTE: joinClass is not currently implemented, but it's being worked on.
+```JS
+socket.emit("joinClass", classId)
+socket.on('joinClass', (response) => {
+	if (classCode) {
+		socket.emit('vbUpdate');
+	}
+});
+```
+
+After requesting data by emitting `vbUpdate`, you can listen for the data like this. This is the same way the `joinClass` event works above.
+```JS
+socket.on('vbUpdate', (data) => {
+	console.log(data);
+});
+```
+
+## Sending poll responses
+
+This is how you can send a poll response when there's an active poll in the classroom. NOTE: This requires you to be logged into the class on a web browser. Below shows answering a true or false poll. If there's a text option in the poll, then you can use a third argument in order to send a text response.
+```JS
+socket.emit("pollResp", "True")
+```
+
 This will check if there is a connection error and attempt to reconnect in 5 seconds.
 ```JS
 socket.on('connect_error', (error) => {
@@ -51,7 +77,7 @@ socket.on('connect_error', (error) => {
             console.log('no connection');
 	else {
             console.log(error.message);
-         
+        }      
 
 	setTimeout(() => {
 		socket.connect();
@@ -59,51 +85,11 @@ socket.on('connect_error', (error) => {
 });
 ```
 
-This happens when Formbar sends your class back after using the `getActiveClass` event.
-```JS
-let classId = 0;
-socket.on('setClass', (classId) => {
-	classId = userClass;
-});
-```
-
-When the class ends, it leaves the class, and attempts to get your class again.
-```JS
-socket.on('classEnded', () => {
-	socket.emit('leave', classCode);
-	classCode = '';
-	socket.emit('getUserClass', { api: API_KEY });
-});
-```
-
-## Making a request
-Emit the data you are trying to get when you join the class. In this example I will be using vbUpdate.
-```JS
-socket.on('joinRoom', (classCode) => {
-	if (classCode) {
-		socket.emit('vbUpdate');
-	}
-});
-```
-
-This is how you get the data after you request it.
-```JS
-socket.on('vbUpdate', (data) => {
-	console.log(data);
-});
-
-# Sending poll responses
-
-This is how you can send a poll response when there's an active poll in the classroom. NOTE: This requires you to be logged into the class on a web browser. Below shows answering a true or false poll. If there's a text option in the poll, then you can use a third argument in order to send a text response.
-```JS
-socket.emit("pollResp", "True")
-```
-
 # Socket Documentation
 
-# Class Sockets
+## Class Sockets
 
-## Sending events
+### Sending events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|-------------|-------------|
@@ -115,15 +101,15 @@ socket.emit("pollResp", "True")
 | `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. |
 | `doStep` | Index: Number | Mod Permissions | Begins the step in the classroom at the index specified. Example: Creating a poll or lesson. |
 
-## Receiving events
+### Receiving events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|-------------|-------------|
 | `setClass` | classId: Number | Guest Permissions | Retrieves the current class ID the user is active in. This gets sent after emitting `getActiveClass` as well as any time the user joins a class session. |
 
-# User Sockets
+## User Sockets
 
-## Sending events
+### Sending events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
@@ -131,9 +117,9 @@ socket.emit("pollResp", "True")
 | `deleteUser` | userId: Number | Manager Permissions | Deletes a user from Formbar. |
 | `logout` | _None_ | Guest Permissions | Logs the current user out. |
 
-# Poll Sockets
+## Poll Sockets
 
-## Sending events
+### Sending events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
@@ -148,24 +134,24 @@ socket.emit("pollResp", "True")
 | `getPollShareIds` | pollId: Number | Mod Permissions | TODO |
 | `sharePollToClass` | pollId: Number<br> classId: Number | Mod Permissions | TODO |
 
-## Receiving events
+### Receiving events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `startPoll` | _None_ | Guest Permissions | Alerts the client that a poll has started. |
 
-# Help Sockets
+## Help Sockets
 
-## Sending events
+### Sending events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `help` | reason: String | Guest Permissions | Sends a help ticket with a reason. |
 | `deleteTicket` | username: String | Mod Permissions | Deletes a student's help ticket. |
 
-# Break Sockets
+## Break Sockets
 
-## Sending events
+### Sending events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
@@ -173,18 +159,18 @@ socket.emit("pollResp", "True")
 | `approveBreak` | isApproved: Boolean<br> username: String | Mod Permissions | Approves a student's break request. |
 | `endBreak` | _None_ | Student Permissions | Ends the current student's break. |
 
-# Plugin Sockets
+## Plugin Sockets
 
-## Sending events
+### Sending events
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `addPlugin` | name: String<br> url: String | Teacher Permissions | Adds a plugin to the database. |
 | `removePlugin` | pluginId: Number | Teacher Permissions | Removes a plugin from the database. |
 | `changePlugin` | pluginId: Number<br> name: String<br> url: String | Teacher Permissions | Modifies a plugin in the database. |
 
-# Tag Sockets
+## Tag Sockets
 
-## Sending events
+### Sending events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
@@ -192,9 +178,9 @@ socket.emit("pollResp", "True")
 | `removeTag` | tagName: String | Teacher Permissions | Removes a tag from the database for the class. |
 | `saveTags` | studentId: Number<br> tags: String[]<br> username: String | Teacher Permissions | Saves a tag to a user in the class. |
 
-# Timer Sockets
+## Timer Sockets
 
-## Sending events
+### Sending events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
@@ -202,16 +188,16 @@ socket.emit("pollResp", "True")
 | `timer` | startTime: Number<br> active: Boolean<br> sound: Boolean | Teacher Permissions | Starts a timer. |
 | `timerOn` | _None_ | Teacher Permissions | Gets whether there is an active timer. |
 
-## Receiving events
+### Receiving events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `vbTimer` | newTimeData: TODO | Guest Permissions | Retrieves the current timer data for the virtual bar. |
 | `timerOn` | time: Boolean | Teacher Permissions | Returns whether or not there is an active timer. |
 
-# Update Sockets
+## Update Sockets
 
-## Sending events
+### Sending events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
@@ -228,7 +214,7 @@ socket.emit("pollResp", "True")
 | `modeChange` | TODO | Teacher Permissions | Changes the mode that the class is currently in. |
 | `ipUpdate` | _None_ | Manager Permissions | Updates the whitelist and blacklist list for ips. |
 
-## Receiving events
+### Receiving events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
@@ -242,9 +228,9 @@ socket.emit("pollResp", "True")
 | `classBannedUsersUpdate` | TODO | Teacher Permissions | Sends the client an updated banned users list. |
 | `managerUpdate` | TODO | Manager Permissions | Sends the client data needed for the manager panel. |
 
-# IP Sockets
+## IP Sockets
 
-## Sending events
+### Sending events
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
