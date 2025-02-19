@@ -1,6 +1,6 @@
 # Usage in NodeJS
 ```
-This page is a Work in progress, not everything will be complete or up to date.
+This page is a work in progress, not everything will be complete or up to date.
 ```
 ## Add socket.io-client library
 ```bash
@@ -42,7 +42,7 @@ socket.on('setClass', (classId) => {
 
 ## Making a request
 Firstly, we're going to emit an event to join a class session. This requires the user to be in the classroom before making the request. To join a classroom for the first time, you would use the `joinClassroom` event with a class code instead.
-NOTE: joinClass is not currently implemented, but it's being worked on.
+NOTE: This is not implemented yet.
 ```JS
 socket.emit("joinClass", classId)
 socket.on('joinClass', (response) => {
