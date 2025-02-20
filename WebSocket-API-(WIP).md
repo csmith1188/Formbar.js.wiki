@@ -42,7 +42,6 @@ socket.on('setClass', (newClassId) => {
 
 ## Making a request
 Firstly, we're going to emit an event to join a class session. This requires the user to be in the classroom before making the request. To join a classroom for the first time, you would use the `joinClassroom` event with a class code instead.<br>
-NOTE: joinClass and joinClassroom is not implemented yet
 ```JS
 let classId = 1; // Class Id here
 let classCode = 'vmnt' // If you're not already in the classroom, you can join it by using the class code.
