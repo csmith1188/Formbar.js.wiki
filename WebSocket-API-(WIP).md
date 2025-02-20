@@ -21,49 +21,62 @@ You can get your API key by logging into the instance of FormbarJS you wish to i
 Set the Formbar URL and API key with this. This will attempt to connect to Formbar and authenticate with the API key provided.
 ```JS
 const socket = io(FORMBAR_URL, {
-	extraHeaders: {
-		api: API_KEY
-	}
+    extraHeaders: {
+        api: API_KEY
+    }
 });
 ```
 
 ## Connect to the Formbar
-To detect when you're connected, listen to the 'connect' event. This is not a Formbar-specific event, but it will tell you when the connection to Formbar is successfully established. From here, you can begin emitting and listening to various events. The example below retrieves the id of the current class that the user is active in.
+To detect when you're connected, listen to the 'connect' event. From here, you can begin emitting and listening to various events.
 ```JS
 socket.on('connect', () => {
-	console.log('Connected');
-	socket.emit('getActiveClass');
+    console.log('Connected');
+    socket.emit('getActiveClass');
 });
 
-socket.on('setClass', (classId) => {
-	console.log(`The user is currently in the class with id ${classId}`);
+socket.on('setClass', (newClassId) => {
+    console.log(`The user is currently in the class with id ${newClassId}`);
 });
 ```
 
 ## Making a request
-Firstly, we're going to emit an event to join a class session. This requires the user to be in the classroom before making the request. To join a classroom for the first time, you would use the `joinClassroom` event with a class code instead.
-NOTE: This is not implemented yet.
+Firstly, we're going to emit an event to join a class session. This requires the user to be in the classroom before making the request. To join a classroom for the first time, you would use the `joinClassroom` event with a class code instead.<br>
+NOTE: joinClass and joinClassroom is not implemented yet
 ```JS
-socket.emit("joinClass", classId)
+let classId = 1; // Class Id here
+let classCode = 'vmnt' // If you're not already in the classroom, you can join it by using the class code.
+socket.emit('joinClass', classId);
 socket.on('joinClass', (response) => {
-	if (classCode) {
-		socket.emit('vbUpdate');
-	}
+    // If joining the class is successful, it will return true.
+    if (response == true) {
+        console.log('Successfully joined class')
+        socket.emit('vbUpdate')
+    } else {
+        // If not, try to join the classroom with the class code.
+	socket.emit('joinClassroom', classCode);
+	console.log('Failed to join class: ' + response)
+    }
 });
 ```
 
-After requesting data by emitting `vbUpdate`, you can listen for the data like this. This is the same way the `joinClass` event works above.
+After requesting data by emitting `vbUpdate`, you can listen for the data like this. This is the same way the `joinClass` event works above.<br>
+The code below will log the virtual bar data.
 ```JS
 socket.on('vbUpdate', (data) => {
-	console.log(data);
+    console.log(data);
 });
 ```
 
 ## Sending poll responses
 
-This is how you can send a poll response when there's an active poll in the classroom. NOTE: This requires you to be logged into the class on a web browser. Below shows answering a true or false poll. If there's a text option in the poll, then you can use a third argument in order to send a text response.
+This is how you can send a poll response when there's an active poll in the classroom. Below shows answering a true or false poll. If there's a text option in the poll, then you can use a third argument in order to send a text response.
 ```JS
-socket.emit("pollResp", "True")
+// True or false 
+socket.emit('pollResp', 'True')
+
+// Text response
+socket.emit('pollResp', '', 'Text response here')
 ```
 
 This will check if there is a connection error and attempt to reconnect in 5 seconds.
