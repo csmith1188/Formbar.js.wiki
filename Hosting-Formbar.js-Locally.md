@@ -106,7 +106,7 @@ If everything is set up correctly, the application will start running. The termi
 In the same terminal you started Formbar in, press Ctrl+C to close the application.
 
 # Using Formbar Locally with Other Applications
-When testing Frombar locally with other local programs, be sure to include the CORS policy headers to allow requests from Formbar.
+When testing Formbar locally with other local programs, be sure to include the CORS policy headers to allow requests from Formbar.
 An example of this in JS is:
 ```js
 function createServer() {
