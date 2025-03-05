@@ -124,7 +124,7 @@ function createServer() {
 
 # Troubleshooting
 - **Missing Dependencies**: Ensure you ran `npm i` in the correct directory.
-- **Port Issues**: If `localhost:420` doesn’t work, ensure no other service is using port `420`.
+- **Port Issues**: If the port you are using does not work, ensure no other application is also running on that port. The default port is `420`
 - **Incorrect .env**: If the email verification doesn't work, but you have set up your `.env` file, ensure the file's information is correct
 
 If you encounter any issues not covered here, feel free to submit a ticket on the Formbar.js GitHub Issues page at https://github.com/csmith1188/Formbar.js/issues.
