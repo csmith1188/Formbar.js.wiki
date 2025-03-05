@@ -39,22 +39,22 @@ Before you begin, ensure you have the following installed on your computer:
    npm i
    ```
 
-## 3. Setting Up `.env`: Email Verification
+## 3. Setting Up Email Verification
 > Note: This step is optional. It is only required for email verification. If you do not wish to use email verification, skipping this step will still allow for you to run Formbar.js locally.
-1. In the root directory of the project, copy the file named `.env-template` and rename it to `.env`.
+1. If you have not yet, run Formbar so that the `.env` will be copied from the template, or copy the template manually and rename it to `.env`
 2. Open the `.env` file in a text editor and edit the following variables:
 
    ```env
+   EMAIL_ENABLED='true'
    EMAIL_USER=your-email@example.com
    EMAIL_PASSWORD=your-email-password
-   LOCATION=http://x.x.x.x
    ```
    Replace the placeholders with:
+   - **EMAIL_ENABLED**: Set this to true to enable email functionality in Formbar
    - **EMAIL_USER**: Your email address.
    - **EMAIL_PASSWORD**: Your email account password.
-   - **LOCATION**: The IP address of your computer on the local network (e.g., `http://192.168.0.101`). Ensure you put in the right internet protocol for your location.
 
-## 4. Set Up Google Oauth
+## 4. Seting Up Google Oauth
 > Note: This step is optional. It is only required for Google Oauth. If you do not wish to use Google Oauth, skipping this step will still allow for you to run Formbar.js Locally
 
 **Setting Up _With_ a Previous Project**
@@ -75,20 +75,19 @@ Before you begin, ensure you have the following installed on your computer:
 6. Create Oauth credentials.
 7. Add `http://localhost:420` or the URL you wish to use for Formbar as an authorized redirect URI.
 
-## 4. Setting Up `.env`: Google Oauth
-> Note: This step is optional. It is only required for Google Oauth. If you do not wish to use Google Oauth, skipping this step will still allow for you to run Formbar.js Locally
-
-1. If you have not already, in the root directory of the project, copy the file named `.env-template` and rename it to `.env`.
-2. Open the `.env` file in a text editor and edit the following variables:
+1. If you have not yet, run Formbar so that the `.env` will be copied from the template, or copy the template manually and rename it to `.env`
+9. Open the `.env` file in a text editor and edit the following variables:
 
    ```env
+   GOOGLE_OAUTH_ENABLED='true'
    GOOGLE_CLIENT_ID=example-id.apps.googleusercontent.com
    GOOGLE_CLIENT_SECRET=example-client_secret
    ```
    Replace the placeholders with:
+   - **GOOGLE_OAUTH_ENABLED**: Set this to true to enable Google Oauth functionality in Formbar
    - **GOOGLE_CLIENT_ID**: Your Google Project client ID
    - **GOOGLE_CLIENT_SECRET**: Your Google Project client secret
-   You will find these in your Google Oauth project.
+   You will find the client ID and secret in your Google Oauth project.
 
 ## 5. Using the Application
 
