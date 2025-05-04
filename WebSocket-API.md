@@ -2,10 +2,10 @@
 
 **IMPORTANT:** When sending websocket requests to Formbar, there are a few differences from the NodeJS way of making requests due to different implementations of SocketIO. When sending multiple arguments to Formbar, you will want to send them as a tuple. Additionally, True or False in Python will be converted to strings. In order to get around this, you will want to send them as numbers. True = 1 and False = 0.
 
-## Sending multiple arguments example
+## Sending multiple arguments example with starting polls
 ```py
 # The data sent is within a tuple: ()
-sio.emit('startPoll', ("1", False, "", [{"answer":"a","weight":1,"color":"#ff0000"}], {}, 1, [], [], [], [], False))
+sio.emit('startPoll', ("1", False, "", [{"answer":"A","weight":1,"color":"#ff0000"}], {}, 1, [], [], [], [], False))
 ```
 
 
