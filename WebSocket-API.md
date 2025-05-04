@@ -1,3 +1,50 @@
+# Usage in Python
+
+**IMPORTANT:** When sending websocket requests to Formbar, there are a few differences from the NodeJS way of making requests due to different implementations of SocketIO. When sending multiple arguments to Formbar, you will want to send them as a tuple. Additionally, True or False in Python will be converted to strings. In order to get around this, you will want to send them as numbers. True = 1 and False = 0.
+
+## Sending multiple arguments example
+```py
+# The data sent is within a tuple: ()
+sio.emit('startPoll', ("1", False, "", [{"answer":"a","weight":1,"color":"#ff0000"}], {}, 1, [], [], [], [], False))
+```
+
+
+## Add python-socketio[client] library
+```py
+pip install "python-socketio[client]"
+```
+```py
+import socketio
+```
+
+## Set up Formbar URL and API key
+```py
+# Set your FormbarJS URL and API key
+FORMBAR_URL = 'http://172.16.3.159:420'
+API_KEY = 'get your own api key and put it here'
+```
+
+## Prepare socket for API calls
+Set the Formbar URL and API key with this. This will attempt to connect to Formbar and authenticate with the API key provided.
+```py
+sio = socketio.Client()
+sio.connect(FORMBAR_URL, headers={'api': API_KEY})
+```
+
+## Connect to the Formbar
+To detect when you're connected, listen to the 'connect' event. From here, you can begin emitting and listening to various events.
+```py
+@sio.event
+def connect():
+    print('Connected to Formbar')
+    sio.emit('getActiveClass')
+
+@sio.on('setClass')
+def on_set_class(new_class_id):
+    print(f'The user is currently in the class with id {new_class_id}')
+```
+From here, usage in Python is very much the same as NodeJS. Just remember to send True/False values as numbers and to use tuples as shown at the beginning when sending multiple arguments to Formbar.
+
 # Usage in NodeJS
 
 ## Add socket.io-client library
@@ -7,7 +54,8 @@ npm i socket.io-client
 ```JS
 const { io } = require('socket.io-client');
 ```
-## Set up constants
+
+## Set up Formbar URL and API key
 Set the address for the FormbarJS instance you wish to connect to, and your API Key...
 ```JS
 const FORMBAR_URL = 'http://172.16.3.159:420/';
