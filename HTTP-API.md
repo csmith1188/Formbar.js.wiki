@@ -1,5 +1,10 @@
 # Usage in Python
 
+## Install requests module
+```py
+pip install requests
+```
+
 ## Set up constants
 ```py
 FBJS_URL = 'http://172.16.3.100:420/api'
