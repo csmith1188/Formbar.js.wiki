@@ -28,7 +28,6 @@ API_KEY = 'get your own api key and put it here'
 Set the Formbar URL and API key with this. This will attempt to connect to Formbar and authenticate with the API key provided.
 ```py
 sio = socketio.Client()
-sio.connect(FORMBAR_URL, headers={'api': API_KEY})
 ```
 
 ## Connect to the Formbar
@@ -42,6 +41,9 @@ def connect():
 @sio.on('setClass')
 def on_set_class(new_class_id):
     print(f'The user is currently in the class with id {new_class_id}')
+
+sio.connect(FORMBAR_URL, headers={'api': API_KEY})
+sio.wait()
 ```
 From here, usage in Python is very much the same as NodeJS. Just remember to send True/False values as numbers and to use tuples as shown at the beginning when sending multiple arguments to Formbar.
 
