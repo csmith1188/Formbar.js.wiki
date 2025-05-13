@@ -13,6 +13,7 @@ This is a quick guide to explain how to find and use plugins for your classes in
 You should now see a list of every Formbar.js plugin that has been loaded into Formbar
 
 ### Installing, Toggling, and Using Plugins
+
 On the plugin page, locate the plugin you wish to control. There are 4 buttons related to plugins to know.
 Plugins are class dependent, so an action in one class will not affect another.
 
@@ -25,6 +26,7 @@ Plugins are class dependent, so an action in one class will not affect another.
 # Creating Plugins for Formbar.js
 
 The following guide will walk you through the steps to create a plugin for Formbar.js. Plugins allow you to add extra functionality to Formbar.js and extend its possibilities.
+
 ---
 
 ## Prerequisites
