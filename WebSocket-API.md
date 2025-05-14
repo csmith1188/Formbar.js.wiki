@@ -208,6 +208,7 @@ PollOptions: {
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `startPoll` | responseNumber: Number<br> responseTextBox: Number<br> pollPrompt: String<br> polls: PollOptions[]<br> blind: Boolean<br> weight: Number<br> tags: String[]<br> boxes: String[]<br> indeterminate: String[]<br> lastResponse: any[]<br> multiRes: Boolean | Teacher Permissions | Starts a poll in the current class. |
+| `clearPoll` | None | Teacher Permissions | Clears the poll in the current class. |
 | `pollResp` | response: String<br> textResponse: String | Student Permissions | Responds to a poll in the current class. |
 | `savePoll` | poll: Poll<br> pollId: Number | Teacher Permissions | Saves a custom poll to the database. |
 | `setPublicPoll` | pollId: Number<br> value: Boolean | Mod Permissions | Sets a custom poll to be public. |
