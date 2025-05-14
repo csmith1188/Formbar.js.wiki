@@ -2,9 +2,7 @@
 
 This is a quick guide to explain how to find and use plugins for your classes in Formbar
 
-## Finding and Using Plugins
-
-### Finding plugins
+## Finding plugins
 
 1. Log in to an account with teacher permissions or higher.
 2. Create or join a preexisting class you own.
@@ -12,7 +10,7 @@ This is a quick guide to explain how to find and use plugins for your classes in
 
 You should now see a list of every Formbar.js plugin that has been loaded into Formbar
 
-### Installing, Toggling, and Using Plugins
+## Installing, Toggling, and Using Plugins
 
 On the plugin page, locate the plugin you wish to control. There are 4 buttons related to plugins to know.
 Plugins are class dependent, so an action in one class will not affect another.
@@ -21,6 +19,8 @@ Plugins are class dependent, so an action in one class will not affect another.
 - **Uninstall**: The uninstall will unload the plugin from your class. 
 - **Enable**: The enable button will enable the plugin for the class and run the plugin's onEnable function
 - **Disable**: The enable button will enable the plugin for the class and run the plugin's onDisable function
+
+To use a plugin, you must install and enable it in a class, then start that class. A plugin will not work unless the class has been started.
 
 
 # Creating Plugins for Formbar.js
@@ -141,7 +141,7 @@ Now your plugin should be enabled, and you can test it as you see fit.
 
 - **Unique Names**: Ensure your plugin's name is unique to avoid conflicts.
 - **Error Handling**: Add proper error handling to your routes and middleware.
-- **Database Integration**: If your plugin requires database access, use the `dbGet` and `dbRun` functions provided by Formbar.js.
+- **Database Integration**: If your plugin requires database access, use the `dbGet` function provided by Formbar.js.
 
 ---
 
