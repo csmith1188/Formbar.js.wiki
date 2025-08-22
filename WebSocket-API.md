@@ -293,8 +293,8 @@ These are sockets that you can listen to through `socket.on()`.
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|-------------|-------------|
-| `joinClass` | result: Boolean | String (This will be a string if it errors) | Guest Permissions | Sends the result of a joinClass event. |
-| `joinClassroom` | result: Boolean | String (This will be a string if it errors) | Guest Permissions | Sends the result of a joinClassroom event. |
+| `joinClass` | result: Boolean or String (This will be a string if it errors) | Guest Permissions | Sends the result of a joinClass event. |
+| `joinClassroom` | result: Boolean or String (This will be a string if it errors) | Guest Permissions | Sends the result of a joinClassroom event. |
 | `setClass` | classId: Number | Guest Permissions | Retrieves the current class ID the user is active in. This gets sent after emitting `getActiveClass` as well as any time the user joins a class session. |
 
 ### User Sockets
