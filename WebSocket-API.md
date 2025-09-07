@@ -164,7 +164,6 @@ These are events that you can send through `socket.emit()`.
 | `leaveClassroom` | _None_ | Guest Permissions | Leaves the classroom the user is currently in. This will completely remove the user from the classroom. |
 | `getActiveClass` | _None_ | Guest Permissions | Retrieves the class the user is currently in. |
 | `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. |
-| `doStep` | Index: Number | Mod Permissions | Begins the step in the classroom at the index specified. Example: Creating a poll or lesson. |
 
 ### User Sockets
 
@@ -213,7 +212,6 @@ PollOptions: {
 | `pollResp` | response: String<br> textResponse: String | Student Permissions | Responds to a poll in the current class. |
 | `savePoll` | poll: Poll<br> pollId: Number | Teacher Permissions | Saves a custom poll to the database. |
 | `setPublicPoll` | pollId: Number<br> value: Boolean | Mod Permissions | Sets a custom poll to be public. |
-| `previousPollDisplay` | pollIndex: Number | Teacher Permissions | Requests a previous poll by its index and returns it on the same event. |
 | `sharePollToUser` | pollId: Number<br> username: String | Mod Permissions | Shares a custom poll with another user. |
 | `removeUserPollShare` | pollId: Number<br> userId: Number| Mod Permissions | Unshares a custom poll from another user. |
 | `removeClassPollShare` | pollId: Number<br> classId: Number | Mod Permissions | Unshares a custom poll from an entire class.
@@ -234,14 +232,6 @@ PollOptions: {
 | `requestBreak` | reason: String | Student Permissions | Requests a break with a reason in the current class. |
 | `endBreak` | _None_ | Student Permissions | Ends the current student's break. |
 | `approveBreak` | isApproved: Boolean<br> username: String | Mod Permissions | Approves a student's break request. |
-
-### Plugin Sockets
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `addPlugin` | name: String<br> url: String | Teacher Permissions | Adds a plugin to the database. |
-| `removePlugin` | pluginId: Number | Teacher Permissions | Removes a plugin from the database. |
-| `changePlugin` | pluginId: Number<br> name: String<br> url: String | Teacher Permissions | Modifies a plugin in the database. |
 
 ### Tag Sockets
 
@@ -264,16 +254,11 @@ PollOptions: {
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `pollUpdate` | _None_ | Student Permissions | Sends the current class poll to the rest of the class. |
-| `modeUpdate` | _None_ | Student Permissions | Sends the current class mode to the rest of the class. |
-| `quizUpdate` | _None_ | Student Permissions | Sends the current class quiz to the rest of the class. NOTE: This is currently non-functional. |
-| `lessonUpdate` | _None_ | Student Permissions | Sends the current class lesson to the rest of the class. NOTE: This is currently non-functional. |
 | `vbUpdate` | _None_ | Guest Permissions | Updates the virtual bar and sends the information to the rest of the class. |
 | `customPollUpdate` | _None_ | Mod Permissions | Sends the custom polls to the selected user. |
-| `pluginUpdate` | _None_ | Student Permissions | Sends the current plugins in the class to the rest of the class. |
 | `cpUpdate` | _None_ | Mod Permissions | Sends the current class permissions to the rest of the class. |
 | `classBannedUsersUpdate` | _None_ | Teacher Permissions | Sends the current banned users to the rest of the class. |
 | `managerUpdate` | _None_ | Manager Permissions | Retrieves all the information needed for managers. |
-| `modeChange` | mode: String | Teacher Permissions | Changes the mode that the class is currently in. |
 | `ipUpdate` | _None_ | Manager Permissions | Updates the whitelist and blacklist list for ips. |
 
 ### IP Sockets
@@ -516,11 +501,8 @@ User: {
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `pollUpdate` | pollData: Poll | Student Permissions | Sends the client new poll data. |
-| `modeUpdate` | mode: String | Student Permissions | Sends the client the new mode that the class is in. |
-| `quizUpdate` | quizData: Quiz | Student Permissions | Sends the client new class quiz data. NOTE: This is currently non-functional. |
 | `vbUpdate` | pollsData: VirtualBarPoll | Guest Permissions | Sends the client new virtual bar data. |
 | `customPollUpdate` | customPollData: CustomPollData | Mod Permissions | Sends the client new custom poll data. |
-| `pluginUpdate` | pluginData: Plugin | Student Permissions | Sends the client new plugin data. |
 | `cpUpdate` | classroomPermissionData: Classroom | Mod Permissions | Sends the client new class permission data. |
 | `classBannedUsersUpdate` | bannedUserData: String[] | Teacher Permissions | Sends the client an updated banned users list. |
 | `managerUpdate` | user: User[]<br> classrooms: Classroom[] | Manager Permissions | Sends the client data needed for the manager panel. |
