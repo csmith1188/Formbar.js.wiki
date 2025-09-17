@@ -270,6 +270,12 @@ PollOptions: {
 | `changeIp` | type: String ("whitelist" or "blacklist")<br> id: Number<br> ip: String | Manager Permissions | Changes an IP on the whitelist or blacklist list. |
 | `toggleIpList` | type: String ("whitelist" or "blacklist") | Manager Permissions | Toggles the IP list between whitelist and blacklist. |
 
+### Digipog Sockets
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `transferDigipogs` | from: integer<br> to: integer<br> amount: integer<br> reason: string<br> pin: integer<br>| Student Permissions | Transfers digipogs between two users. |
+
 ## Receiving events
 
 These are sockets that you can listen to through `socket.on()`.
@@ -506,3 +512,9 @@ User: {
 | `cpUpdate` | classroomPermissionData: Classroom | Mod Permissions | Sends the client new class permission data. |
 | `classBannedUsersUpdate` | bannedUserData: String[] | Teacher Permissions | Sends the client an updated banned users list. |
 | `managerUpdate` | user: User[]<br> classrooms: Classroom[] | Manager Permissions | Sends the client data needed for the manager panel. |
+
+### Digipog 
+
+| Event Name | Parameters | Permissions | Description |
+|------------|------------|--------------|-------------|
+| `transferDigipogsResult` | success: boolean<br> message: string | Student Permissions | Relays the result after transferring digipogs between users. |
