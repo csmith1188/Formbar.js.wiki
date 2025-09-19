@@ -2,7 +2,7 @@
 
 Follow these instructions to run Formbar.js on your local machine for development or testing.
 
-## Basic Setup 
+## Setup 
 
 ### Prerequisites
 
@@ -42,7 +42,7 @@ cp .env-template .env
 Initialize the database:
 
 ```bash
-npm run db-init
+npm run init-db
 ```
 
 ### 5. Start the Application
@@ -52,3 +52,5 @@ To begin using Formbar.js, run the following command. If you have followed all t
 ```bash
 node app
 ```
+
+Congrats! You are now running Formbar.js locally.
