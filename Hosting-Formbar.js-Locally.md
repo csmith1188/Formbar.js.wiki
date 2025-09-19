@@ -54,3 +54,11 @@ node app
 ```
 
 Congrats! You are now running Formbar.js locally.
+
+## Advanced Setup
+
+> This is to instruct on setting up both Formbar.js email functionality and Google Oauth capabilities. Formbar.js does not require these to work.
+
+### 6. 
+
+> This page is a W.I.P.
