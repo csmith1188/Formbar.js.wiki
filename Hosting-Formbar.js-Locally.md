@@ -88,7 +88,12 @@ Go to `APIs & Services` > `OAuth consent screen`. Click on `Get Started`. Fill o
 
 ## 4. Create the OAuth Credentials
 
-Go to `APIs & Services` > `Credentials`. Click `Create Credentials` > `OAuth client ID`. Select application type `Web Application` and configure the URIs as `http://localhost:420`. Save when you are finished.
+Go to `APIs & Services` > `Credentials`. Click `Create Credentials` > `OAuth client ID`. Select application type `Web Application`.
+
+When configuring the URIs, they should be the following:
+
+- Authorized JavaScript Origins: `http://localhost:420`
+- Authorized redirect URIs: `http://localhost:420/auth/google/callback`
 
 ## 5. Update the `.env` file
 
