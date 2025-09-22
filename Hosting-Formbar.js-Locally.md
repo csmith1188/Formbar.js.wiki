@@ -88,7 +88,7 @@ Go to `APIs & Services` > `OAuth consent screen`. Click on `Get Started`. Fill o
 
 ## 4. Create the OAuth Credentials
 
-Go to `APIs & Services` > `Credentials`. Click `Create Credentials` > `OAuth client ID`. Select application type `Web Application` and configure the redirect URIs as `http://localhost:420`. Save when you are finished.
+Go to `APIs & Services` > `Credentials`. Click `Create Credentials` > `OAuth client ID`. Select application type `Web Application` and configure the URIs as `http://localhost:420`. Save when you are finished.
 
 ## 5. Update the `.env` file
 
