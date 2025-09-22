@@ -70,12 +70,14 @@ Formbar allows for users to sign in using Google OAuth 2.0. To enable Google OAu
 
 If you have not already, navigate to Google Cloud Console and create a Google Cloud Project by clicking the `Select a project` button on the top left.
 
-When prompted to name your new project, preferably name it something appropriate, such as `FormbarOAuth`
+> When prompted to name your new project, preferably name it something appropriate, such as `FormbarOAuth`
 
 ### 2.  Enable the People API
 
-In the dashboard, go to `APIs & Services` > `Library`.
+In the dashboard, go to `APIs & Services` > `Library`. Search for `Google People API` and enable it.
 
-Search for `Google People API` and enable it.
+### 3. Configure OAuth Consent Screen
 
-### 3. 
+Go to `APIs & Services` > `OAuth consent screen`. Click on `Get Started`. Fill out required info and save.
+
+> W.I.P.
