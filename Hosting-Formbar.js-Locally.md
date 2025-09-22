@@ -62,7 +62,7 @@ Advanced set up for Formbar.js. This is not required for Formbar.js to run prope
 
 > Note: All instructions will assume you have completed the normal set up and will omit such instructions simplicity's sake.
 
-***> 
+***
 
 # Google OAuth 2.0
 
