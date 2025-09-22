@@ -62,15 +62,12 @@ Advanced set up for Formbar.js. This is not required for Formbar.js to run prope
 
 > Note: All instructions will assume you have completed the normal set up and will omit such instructions simplicity's sake.
 
-***
-
-# Google OAuth 2.0
-
-Formbar allows for users to sign in using Google OAuth 2.0. To enable Google OAuth, follow the below instructions.
-
 ## Prerequisites 
 
 - [Google Cloud Console](https://console.cloud.google.com)
+- An email to send automatic mail from
+
+> Note: Skip to step 5 if only setting up the email.
 
 ## 1. Create a Google Cloud Project
 
@@ -97,22 +94,30 @@ When configuring the URIs, they should be the following:
 
 ## 5. Update the `.env` file
 
-Copy the `Client ID` and `Client secret` from your OAuth credentials and update the following variables in the `.env` file:
+Copy the `Client ID` and `Client secret` from your OAuth credentials.
+Update the following variables in the `.env` file:
 
 ```env
+# For the email API
+EMAIL_ENABLED='true' # Update to true
+EMAIL_USER='example-mailer@example.com' # Replace with your automailer email
+EMAIL_PASSWORD='example-password' # Replace with your automailer email password
+# For the Google API
 GOOGLE_OAUTH_ENABLED='true' # Update to true.
 GOOGLE_CLIENT_ID='example-id.apps.googleusercontent.com' # Replace with your Client ID.
 GOOGLE_CLIENT_SECRET='example-client_secret' # Replace with your Client secret.
 ```
 
+> Note: Only update the relevant information below the API comments for the functionality you wish to enable.
+
 ## 6. Start the Application
 
-Run Formbar.js to ensure you have set up Google OAuth properly
+Run Formbar.js to ensure you have completed the advanced set up properly
 
 ```bash
 node app
 ```
 
-If you have, you should no longer see the following message: `Google Oauth functionality is disabled.`
+If you have, you should no longer see the relevant messages for the functionality you enabled.
 
-Congrats! Users can now sign in through Google.
+Congrats! Your local instance of Formbar should have its full functionality. 
