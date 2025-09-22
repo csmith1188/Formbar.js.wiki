@@ -3,6 +3,8 @@ Follow these instructions to run Formbar.js on your local machine for developmen
 
 # Setup 
 
+Basic set up for Formbar.js. This is required for Formbar.js to run properly on your local machine.
+
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) (Version 14.x or higher recommended)
@@ -17,7 +19,7 @@ If you have not already, clone Formbar.js from GitHub:
 git clone https://github.com/csmith1188/Formbar.js/tree/DEV
 cd Formbar.js
 ```
-> This will clone only the DEV branch. If you need the full repo, clone from `https://github.com/csmith1188/Formbar.js`
+> Note: This will clone only the DEV branch. If you need the full repo, clone from `https://github.com/csmith1188/Formbar.js`
 
 ## 2. Install Dependencies
 
@@ -56,28 +58,56 @@ Congrats! You are now running Formbar.js locally.
 
 # Advanced Setup
 
-> This is to instruct on setting up both Formbar.js email functionality and Google OAuth capabilities. Formbar.js does not require these to work. All instructions will assume you have completed the normal set up and will omit all instructions to do so for simplicity.
+Advanced set up for Formbar.js. This is not required for Formbar.js to run properly on your local machine.
 
-## Google OAuth 2.0
+> Note: All instructions will assume you have completed the normal set up and will omit such instructions simplicity's sake.
+
+***> 
+
+# Google OAuth 2.0
 
 Formbar allows for users to sign in using Google OAuth 2.0. To enable Google OAuth, follow the below instructions.
 
-### Prerequisites 
+## Prerequisites 
 
 - [Google Cloud Console](https://console.cloud.google.com)
 
-### 1. Create a Google Cloud Project
+## 1. Create a Google Cloud Project
 
 If you have not already, navigate to Google Cloud Console and create a Google Cloud Project by clicking the `Select a project` button on the top left.
 
-> When prompted to name your new project, preferably name it something appropriate, such as `FormbarOAuth`
+> Note: When prompted to name your new project, preferably name it something appropriate, such as `FormbarOAuth`
 
-### 2.  Enable the People API
+## 2.  Enable the People API
 
 In the dashboard, go to `APIs & Services` > `Library`. Search for `Google People API` and enable it.
 
-### 3. Configure OAuth Consent Screen
+## 3. Configure OAuth Consent Screen
 
 Go to `APIs & Services` > `OAuth consent screen`. Click on `Get Started`. Fill out required info and save.
 
-> W.I.P.
+## 4. Create the OAuth Credentials
+
+Go to `APIs & Services` > `Credentials`. Click `Create Credentials` > `OAuth client ID`. Select application type `Web Application` and configure the redirect URIs as `http://localhost:420`. Save when you are finished.
+
+## 5. Update the `.env` file
+
+Copy the `Client ID` and `Client secret` from your OAuth credentials and update the following variables in the `.env` file:
+
+```env
+GOOGLE_OAUTH_ENABLED='true' # Update to true.
+GOOGLE_CLIENT_ID='example-id.apps.googleusercontent.com' # Replace with your Client ID.
+GOOGLE_CLIENT_SECRET='example-client_secret' # Replace with your Client secret.
+```
+
+## 6. Start the Application
+
+Run Formbar.js to ensure you have set up Google OAuth properly
+
+```bash
+node app
+```
+
+If you have, you should no longer see the following message: `Google Oauth functionality is disabled.`
+
+Congrats! Users can now sign in through Google.
