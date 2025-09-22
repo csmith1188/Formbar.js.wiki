@@ -1,4 +1,5 @@
 # Uses
+Formbar allows you to use Formbar accounts to log in to your application. This tutorial describes in detail how to create a Node.JS application that uses Formbar to log in.
 ## Add to your Program
 ### Overview
 You will need to:
