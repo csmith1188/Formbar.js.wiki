@@ -26,9 +26,8 @@ git switch RC
 ```
 ... or the DEV branch (experimental testing branch).
 ```bash
-git switch DEV```
-
-> Note: This will clone only the DEV branch. If you need the full repo, clone from `https://github.com/csmith1188/Formbar.js`
+git switch DEV
+```
 
 ## 2. Install Dependencies
 
