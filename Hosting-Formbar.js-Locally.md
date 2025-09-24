@@ -16,9 +16,18 @@ Basic set up for Formbar.js. This is required for Formbar.js to run properly on 
 If you have not already, clone Formbar.js from GitHub:
 
 ```bash
-git clone https://github.com/csmith1188/Formbar.js/tree/DEV
+git clone https://github.com/csmith1188/Formbar.js.git
 cd Formbar.js
 ```
+
+This will download the main branch. If you want to develop for Formbeta, you can use the RC (Release Candidate, most recent stable)...
+```bash
+git switch RC
+```
+... or the DEV branch (experimental testing branch).
+```bash
+git switch DEV```
+
 > Note: This will clone only the DEV branch. If you need the full repo, clone from `https://github.com/csmith1188/Formbar.js`
 
 ## 2. Install Dependencies
