@@ -1,3 +1,4 @@
+# Socket
 ```javascript
 const jwt = require('jsonwebtoken');
 // Example Public Key
@@ -33,4 +34,66 @@ const data = {
     pin: "122312"
 }
 socket.emit("transferDigipogs", data);
+```
+
+# HTTP
+```javascript
+const express = require('express');
+const dotenv = require('dotenv');
+const jwt = require('jsonwebtoken');
+dotenv.config();
+
+const app = express();
+const FORMBAR_ADDRESS = process.env.FORMBAR_ADDRESS || 'http://localhost:420';
+const PUBLIC_KEY = process.env.PUBLIC_KEY || '';
+
+app.use(express.json());
+
+app.post('/transfer', async (req, res) => {
+    try {
+        const { from, to, amount, pin, reason } = req.body || {};
+        if (!from || !to || !amount || pin == null) {
+          res.status(400).json({ ok: false, error: 'Missing required fields' });
+          return;
+        }
+
+        const payload = {
+            from: Number(from),
+            to: Number(to),
+            amount: Number(amount),
+            pin: Number(pin),
+            reason: String(reason || 'Transfer'),
+        };
+
+        // Get the token from the response and check it exists
+        const transferResult = await fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+
+        const { token } = await transferResult.json();
+        if (!token) {
+            res.status(transferResult.status).json({ ok: false, error: 'Invalid response (no token)' });
+            return;
+        }
+
+        // Ensure the token is from Formbar
+        // If it's not, then this will error
+        let decoded = null;
+        try {
+            decoded = jwt.verify(token, PUBLIC_KEY, { algorithms: ['RS256'] });
+        } catch {
+            res.status(200).json({ ok: false, error: 'JWT verify failed', token });
+            return;
+        }
+
+        // Send the decoded response
+        res.json(decoded);
+    } catch (err) {
+        res.status(502).json({ ok: false, error: 'HTTP request to Formbar failed', details: err?.message || String(err) });
+    }
+});
+
+app.listen(3000, () => console.log('App running on http://localhost:3000'));
 ```
