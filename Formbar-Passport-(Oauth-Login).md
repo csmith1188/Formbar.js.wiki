@@ -22,19 +22,22 @@ const session = require('express-session');
 ```
 
 ### Authentication and Redirect URL
-The authentication URL is wherever you'd like to redirect to for verification/authentication. In this case, for Formbar.js, the URL would be something like this: 'http://localhost:420/oauth'. This authentication system can be used when creating a plugin (which is the recommended
-usage of this API), you'd want to set AUTH_URL to whatever your plugin is for in order for it to authenticate the user in both the plugin and
-the server.
+The authentication URL is the address of the instance of Formbar.js you want to use for user logins. If running Formbar on your local machine, the address is likely `http://localhost:420`. The public instance of Formbar is `https://formbar.yorktechapps.com`. For testing with the latest development branch, `https://formbeta.yorktechapps.com`. The user must have an account on the instance you choose to log in.
+
+The actual endpoint for Formbar authentication is `/oauth`, but we use the base domain name here so we can use it throughout the program for other things.
+
 ```JS
-const AUTH_URL = 'http://localhost:420/oauth'; // ... or the address to the instance of fbjs you wish to connect to
+const AUTH_URL = 'http://localhost:420'; // ... or the address to the instance of fbjs you wish to connect to
 ```
-When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion. This should be your login page.
+When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion. This should be the login endpoint of your application. I left off the trailing `/` so we can easily append query parameters.
+
 ```JS
 const THIS_URL = 'http://localhost:3000/login'; // ... or whatever the address to your application is
 ```
 
 ### Session Middleware
 This creates session middleware with given options. The 'secret' option is used to sign the session ID cookie. The 'resave' option is used to force the session to be saved back to the session store, even if the session was never modified during the request. The 'saveUninitialized' option is used to force a session that is not initialized to be saved to the store.
+
 ```JS
 app.use(session({
   secret: 'make up a secret string here but never publish it!',
@@ -47,6 +50,7 @@ It is a good idea to use a Environment Variable or a `.env` file that is in the 
 
 ### Authentication Function
 This authenticates the user and checks to see if the user is logged in. If so, it will continue the process like usual, if not, it will redirect the user to the login page. Example code:
+
 ```JS
 function isAuthenticated(req, res, next) {
      if (req.session.user) next()
@@ -114,7 +118,7 @@ const express = require('express')
 const app = express()
 const session = require('express-session')
 
-const FBJS_URL = 'http://localhost:420'
+const AUTH_URL = 'http://localhost:420'
 const THIS_URL = 'http://localhost:3000/login'
 const API_KEY = 'dab43ffb0ad71caa01a8c758bddb8c1e9b9682f6a987b9c2a9040641c415cb92c62bb18a7769e8509cb823f1921463122ad9851c5ff313dc24d929892c86f86a'
 
@@ -160,7 +164,7 @@ app.get('/login', (req, res) => {
 		req.session.user = tokenData.displayName
 		res.redirect('/')
 	} else {
-		res.redirect(`${FBJS_URL}/oauth?redirectURL=${THIS_URL}`)
+		res.redirect(`${AUTH_URL}/oauth?redirectURL=${THIS_URL}`)
 	}
 })
 
