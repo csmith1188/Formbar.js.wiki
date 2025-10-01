@@ -1,13 +1,15 @@
 # Digipogs
-Digipogs are digital [pogs](https://en.wikipedia.org/wiki/Milk_caps_(game)). Pogs are coin-shaped toys whose history and explanation are beyond the scope of this documentation. For the purposes of Formbar, Digipogs are a currency that can be earned by interacting with the Formbar, and can be transferred to other users, presumably in exchange for some other good or service.
+Digipogs are digital [pogs](https://en.wikipedia.org/wiki/Milk_caps_(game)). Pogs are coin-shaped toys whose history and explanation are beyond the scope of this documentation. For the purposes of Formbar, digipogs are a currency that can be earned by interacting with the Formbar, and can be transferred to other users, presumably in exchange for some other good or service.
 
 Each student's Digipogs and Pog Meter status can be seen on their profile.
 
 ## Earning
-When you submit an answer to a poll for the first time, your "Pog Meter" increases. Teachers may configure certain questions and responses to fill pog meters faster by "weight". When the pog meter is filled, that user receives a Digipog. Teachers can also award digipogs directly to students in their student card on the control panel.
+When you submit an answer to a poll for the first time, your "Pog Meter" increases. Teachers may configure certain questions and responses to fill pog meters faster by "weight". When the pog meter is filled, that user receives a digipog. Teachers can also award digipogs directly to students in their student card on the control panel.
 
 ## Transferring
 When digipogs are transferred between users, Formbar takes a 5% cut of the transfer. This is to control artificial inflation.
+
+As an added layer of security, and for physical implementations, you will need the digipog PIN number of the user sending the pogs. This can be found and reset in the user's profile page.
 
 # Digipog Implementation Tutorials
 Below are brief tutorials on how to build an application that transfers digipogs with Formbar's HTTP API or WS API.
