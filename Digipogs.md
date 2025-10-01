@@ -62,10 +62,12 @@ socket.on("connect", () => {
 ```
 Complete example:
 ```javascript
+// For verifying transaction
 const jwt = require('jsonwebtoken');
 // Get your public key from /certs
 const PUBLIC_KEY = `<cert here>`; 
 
+//Connect to Formbar WS API
 const io = require('socket.io-client');
 // Replace this address with the address of the Formbar you want to use.
 const socket = io("https://formbeta.yorktechapps.com/", {
@@ -83,11 +85,14 @@ const data = {
     pin: 6969
 }
 
+// Wait for successful connection
 socket.on("connect", () => {
     console.log("Connected to server");
+    // Send the transfer
     socket.emit("transferDigipogs", data);
 });
 
+// Check the transfer and verify once it's done
 socket.on("transferResponse", (response) => {
     const verifiedResponse = jwt.verify(response, PUBLIC_KEY, { algorithms: ['RS256'] });
     console.log("Transfer Response:", verifiedResponse);
