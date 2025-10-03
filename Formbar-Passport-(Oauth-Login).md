@@ -89,7 +89,7 @@ function isAuthenticated(req, res, next) {
 
             next();
         } catch (err) {
-            res.redirect(`${FBJS_URL}/oauth?refreshToken=${tokenData.refreshToken}&redirectURL=${THIS_URL}`);
+            res.redirect(`${AUTH_URL}/oauth?refreshToken=${tokenData.refreshToken}&redirectURL=${THIS_URL}`);
         }
     } else {
         res.redirect(`/login?redirectURL=${THIS_URL}`);
@@ -137,7 +137,7 @@ function isAuthenticated(req, res, next) {
 app.get('/', isAuthenticated, (req, res) => {
 	console.log("Root")
 	try {
-		fetch(`${FBJS_URL}/api/me`, {
+		fetch(`${AUTH_URL}/api/me`, {
 			method: 'GET',
 			headers: {
 				'API': API_KEY,
