@@ -162,14 +162,26 @@ These are events that you can send through `socket.emit()`.
 | `joinRoom` | `classCode: string` | Guest Permissions | Joins a classroom. |
 | `leaveClass` | _None_ | Guest Permissions | Leaves the class session that the user is currently in. This will not completely remove the user from the classroom. |
 | `leaveRoom` | _None_ | Guest Permissions | Leaves the classroom the user is currently in. This will completely remove the user from the classroom. |
-| `getActiveClass` | _None_ | Guest Permissions | Retrieves the class the user is currently in. |
-| `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. |
+| `getActiveClass` | _None_ | Guest Permissions | Retrieves & synchronizes the class the API socket is currently in. |
+| `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. Returns on same event. |
+| `setClassSetting` | `setting: string`<br>`value: any` | Teacher Permissions | Updates a class setting. |
+| `regenerateClassCode` | _None_ | Teacher Permissions | Regenerates the class access code. |
+| `changeClassName` | `name: string` | Teacher Permissions | Changes the class name. |
+| `deleteClass` | `classId: number` | Teacher Permissions | Deletes an owned classroom. |
+| `classKickStudent` | `email: string` | Mod/Teacher Permissions | Kicks a student from the class. |
+| `classKickStudents` | _None_ | Mod/Teacher Permissions | Kicks all students from the class. |
+| `classBanUser` | `email: string` | Mod/Teacher Permissions | Bans a user from the class. |
+| `classUnbanUser` | `email: string` | Mod/Teacher Permissions | Unbans a user in the class. |
+| `classPermChange` | `userId: number`<br>`newPerm: number` | Mod/Teacher Permissions | Changes a user’s class permission. |
+| `setClassPermissionSetting` | `permission: string`<br>`level: number` | Manager Permissions | Sets class permission thresholds. |
+| `getCanVote` | `userId: number` | Teacher Permissions | Retrieves whether the user can vote. Returns on same event. |
+| `changeCanVote` | `{ [userId: string]: boolean }` | Teacher Permissions | Grants/revokes voting rights per user. |
 
 ### User Sockets
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `getOwnedClasses` | `username: string` | Teacher Permissions | Retrieves the classes that the user owns and returns them on the same event. |
+| `getOwnedClasses` | `email: string` | Teacher Permissions | Retrieves the classes that the user owns and returns them on the same event. |
 | `logout` | _None_ | Guest Permissions | Logs the current user out. |
 
 ### Poll Sockets
@@ -182,16 +194,16 @@ These are custom types used in the sockets below.
 ```typescript
 Poll: {
     status: Boolean,         // Whether poll is active
-    responses: Object,       // Response data for each option
-    textRes: Boolean,        // Whether text responses are enabled
-    prompt: String,          // The poll question/prompt
-    weight: Number,          // Poll weight value
-    blind: Boolean,          // Whether responses are hidden
-    requiredTags: String[],  // Required tags for responding
-    studentBoxes: String[],  // Student selection boxes
-    lastResponse: Array,     // Previous response data
-    allowedResponses: Array, // Permitted response options
-    multiRes: Boolean        // Whether multiple responses are allowed
+        responses: Object,       // Response data for each option
+        textRes: Boolean,        // Whether text responses are enabled
+        prompt: String,          // The poll question/prompt
+        weight: Number,          // Poll weight value
+        blind: Boolean,          // Whether responses are hidden
+        requiredTags: String[],  // Required tags for responding
+        studentBoxes: String[],  // Student selection boxes
+        lastResponse: Array,     // Previous response data
+        allowedResponses: Array, // Permitted response options
+        multiRes: Boolean        // Whether multiple responses are allowed
 }
 ```
 
@@ -200,31 +212,32 @@ Poll: {
 ```typescript
 PollOptions: {
     answer: String,   // The answer text
-    weight: Number,   // The weight of the answer
-    color: String     // The color of the answer in hex
+        weight: Number,   // The weight of the answer
+        color: String     // The color of the answer in hex
 }
 ```
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `startPoll` | `responseNumber: number`<br>`responseTextBox: number`<br>`pollPrompt: string`<br>`polls: `[`PollOptions`](#type-polloptions)`[]`<br>`blind: boolean`<br>`weight: number`<br>`tags: string[]`<br>`boxes: string[]`<br>`indeterminate: string[]`<br>`lastResponse: any[]`<br>`multiRes: boolean` | Teacher Permissions | Starts a poll in the current class. |
-| `endPoll` | None | Teacher Permissions | Clears the poll in the current class. |
-| `clearPoll` | None | Teacher Permissions | Clears the poll in the current class. |
-| `pollResp` | `response: string`<br>`textResponse: string` | Student Permissions | Responds to a poll in the current class. |
-| `savePoll` | `poll: `[`Poll`](#type-poll)`<br>`pollId: number` | Teacher Permissions | Saves a custom poll to the database. |
+| `startPoll` | `responseNumber: number`<br>`responseTextBox: number`<br>`pollPrompt: string`<br>`polls: `[`PollOptions`](#type-polloptions)`[]`<br>`blind: boolean`<br>`weight: number`<br>`tags: string[]`<br>`boxes: string[]`<br>`indeterminate: string[]`<br>`lastResponse: any[]`<br>`multiRes: boolean`<br>`allowVoteChanges: boolean` | Teacher Permissions | Starts a poll in the current class. Supports legacy args (above) or a single object with equivalent fields. |
+| `endPoll` | _None_ | Teacher Permissions | Ends the current poll. |
+| `clearPoll` | _None_ | Teacher Permissions | Clears the current poll. |
+| `pollResp` | `response: string`<br>`textResponse?: string` | Student Permissions | Responds to a poll in the current class. |
+| `classPoll` | `poll: { name, prompt, answers[], textRes, blind, allowVoteChanges, weight, public }` | Teacher Permissions | Saves a new custom poll. |
+| `savePoll` | `poll: { ... }`<br>`pollId?: number` | Teacher Permissions | Creates/updates a custom poll. |
 | `setPublicPoll` | `pollId: number`<br>`value: boolean` | Mod Permissions | Sets a custom poll to be public. |
-| `sharePollToUser` | `pollId: number`<br>`username: string` | Mod Permissions | Shares a custom poll with another user. |
-| `removeUserPollShare` | `pollId: number`<br>`userId: number` | Mod Permissions | Unshares a custom poll from another user. |
-| `removeClassPollShare` | `pollId: number`<br>`classId: number` | Mod Permissions | Unshares a custom poll from an entire class.
+| `sharePollToUser` | `pollId: number`<br>`email: string` | Mod Permissions | Shares a custom poll with a user. |
+| `removeUserPollShare` | `pollId: number`<br>`userId: number` | Mod Permissions | Unshares a custom poll from a user. |
 | `getPollShareIds` | `pollId: number` | Mod Permissions | Requests the ids of shared polls. |
-| `sharePollToClass` | `pollId: number`<br>`classId: number` | Mod Permissions | Shares a custom poll with the entire class. |
+| `sharePollToClass` | `pollId: number`<br>`classId: number` | Mod Permissions | Shares a custom poll to a class. |
+| `removeClassPollShare` | `pollId: number`<br>`classId: number` | Mod Permissions | Unshares a custom poll from a class. |
 
 ### Help Sockets
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `help` | `reason: string` | Guest Permissions | Sends a help ticket with a reason. |
-| `deleteTicket` | `username: string` | Mod Permissions | Deletes a student's help ticket. |
+| `help` | `reason: string` | Guest/Student Permissions | Sends a help ticket with a reason. |
+| `deleteTicket` | `studentId: number` | Mod Permissions | Deletes a student's help ticket. |
 
 ### Break Sockets
 
@@ -232,47 +245,37 @@ PollOptions: {
 |------------|------------|--------------|-------------|
 | `requestBreak` | `reason: string` | Student Permissions | Requests a break with a reason in the current class. |
 | `endBreak` | _None_ | Student Permissions | Ends the current student's break. |
-| `approveBreak` | `isApproved: boolean`<br>`username: string` | Mod Permissions | Approves a student's break request. |
+| `approveBreak` | `isApproved: boolean`<br>`userId: number` | Mod Permissions | Approves a student's break request. |
 
 ### Tag Sockets
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `newTag` | `tagName: string` | Teacher Permissions | Adds a tag to the database for the class. |
-| `removeTag` | `tagName: string` | Teacher Permissions | Removes a tag from the database for the class. |
-| `saveTags` | `studentId: number`<br>`tags: string[]`<br>`username: string` | Teacher Permissions | Saves a tag to a user in the class. |
+| `setTags` | `tags: string[]` | Teacher Permissions | Updates the class tag list. |
+| `saveTags` | `studentId: number`<br>`tags: string[]` | Teacher Permissions | Saves tags for a specific student. |
 
 ### Timer Sockets
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `vbTimer` | _None_ | Guest Permissions | Asks for the timer data for the virtual bar. |
-| `timer` | `startTime: number`<br>`active: boolean`<br>`sound: boolean` | Teacher Permissions | Starts a timer. |
-| `timerOn` | _None_ | Teacher Permissions | Gets whether there is an active timer. |
+| `vbTimer` | _None_ | Guest Permissions | Requests the timer data for the virtual bar (server multicasts current timer). |
+| `timer` | `startTime: number`<br>`active: boolean`<br>`sound: boolean` | Teacher Permissions | Starts/updates the server-side timer. |
+| `timerOn` | _None_ | Teacher Permissions | Gets whether there is an active timer (responds on same event). |
+| `timerSound` | _None_ | Any | Plays when the timer ends and sound is enabled. |
 
 ### Update Sockets
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `classUpdate` | _None_     | Guest Permissions | Sends current classroom data (polls, users, settings, permissions). |
-| `customPollUpdate` | _None_     | Mod Permissions | Sends the custom polls to the selected user. |
-| `classBannedUsersUpdate` | _None_     | Teacher Permissions | Sends the current banned users to the rest of the class. |
-| `managerUpdate` | _None_     | Manager Permissions | Retrieves all the information needed for managers. |
-| `ipUpdate` | _None_     | Manager Permissions | Updates the whitelist and blacklist list for ips. |
-
-### IP Sockets
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `addIp` | `type: "whitelist" | "blacklist"`<br>`ip: string` | Manager Permissions | Adds an IP to the whitelist or blacklist. |
-| `removeIp` | `type: "whitelist" | "blacklist"`<br>`id: number` | Manager Permissions | Removes an IP from the whitelist or blacklist. |
-| `changeIp` | `type: "whitelist" | "blacklist"`<br>`id: number`<br>`ip: string` | Manager Permissions | Changes an IP on the whitelist or blacklist list. |
-| `toggleIpList` | `type: "whitelist" | "blacklist"` | Manager Permissions | Toggles the IP list between whitelist and blacklist. |
+| `classUpdate` | _None_ | Guest Permissions | Requests current classroom data. |
+| `customPollUpdate` | _None_ | Mod/Teacher Permissions | Requests latest custom poll data for the user. |
+| `classBannedUsersUpdate` | _None_ | Teacher Permissions | Requests an updated banned users list. |
 
 ### Digipog Sockets
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
+| `awardDigipogs` | `from: number`<br>`to: number`<br>`amount: number` | Teacher Permissions | Awards digipogs to a user. |
 | `transferDigipogs` | `from: number`<br>`to: number`<br>`amount: number`<br>`reason: string`<br>`pin: number` | Student Permissions | Transfers digipogs between two users. |
 
 ## Receiving events
@@ -283,8 +286,6 @@ These are sockets that you can listen to through `socket.on()`.
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|-------------|-------------|
-| `joinClass` | `result: boolean | string` (This will be a string if it errors) | Guest Permissions | Sends the result of a joinClass event. |
-| `joinRoom` | `result: boolean | string` (This will be a string if it errors) | Guest Permissions | Sends the result of a joinRoom event. |
 | `setClass` | `classId: number` | Guest Permissions | Retrieves the current class ID the user is active in. This gets sent after emitting `getActiveClass` as well as any time the user joins a class session. |
 
 ### User Sockets
@@ -297,7 +298,7 @@ These are custom types used in the sockets below.
 ```typescript
 OwnedClass: {
     name: String,    // Name of the classroom
-    id: Number,      // Unique identifier of the classroom
+        id: Number,      // Unique identifier of the classroom
 }
 ```
 
@@ -315,8 +316,8 @@ These are custom types used in the sockets below.
 ```typescript
 UserPollShares: {
     pollId: Number,   // The ID of the poll
-    userId: Number,   // The ID of the user
-    username: String  // The username of the user
+        userId: Number,   // The ID of the user
+        username: String  // The username of the user
 }
 ```
 
@@ -325,8 +326,8 @@ UserPollShares: {
 ```typescript
 ClassPollShares: {
     pollId: Number,   // The ID of the poll
-    classId: Number,  // The ID of the class
-    name: String      // The name of the class
+        classId: Number,  // The ID of the class
+        name: String      // The name of the class
 }
 ```
 
@@ -335,13 +336,13 @@ ClassPollShares: {
 ```typescript
 PreviousPoll: {
     id: Number,             // Poll ID
-    class: Number,          // Class ID
-    date: String,           // Date of the poll in format "M/D/YYYY"
-    data: {
+        class: Number,          // Class ID
+        date: String,           // Date of the poll in format "M/D/YYYY"
+        data: {
         prompt: String,     // Poll question/prompt
-        names: String[],    // Array of student names who responded
-        letter: String[],   // Array of button responses
-        text: String[].     // Array of text responses
+            names: String[],    // Array of student names who responded
+            letter: String[],   // Array of button responses
+            text: String[].     // Array of text responses
     };
 }
 ```
@@ -349,8 +350,8 @@ PreviousPoll: {
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `startPoll` | _None_ | Guest Permissions | Alerts the client that a poll has started. |
-| `previousPollDisplay` | `previousPoll: `[`PreviousPoll`](#type-previouspoll) | Teacher Permissions | Returns the requested previous poll. |
 | `getPollShareIds` | `userPollShares: `[`UserPollShares`](#type-userpollshares)`[]`<br>`classPollShares: `[`ClassPollShares`](#type-classpollshares)`[]` | Mod Permissions | Returns the requested shared poll ids. |
+| `getPreviousPolls` | `previousPolls: any[]`<br>`totalCount: number` | Teacher Permissions | Returns paged previous polls for the class. |
 
 ### Timer Sockets
 
@@ -362,9 +363,9 @@ These are custom types used in the sockets below.
 ```typescript
 TimeData: {
     timeLeft: Number,    // Seconds remaining on timer
-    startTime: Number,   // Initial timer duration in seconds
-    sound: Boolean,      // Whether sound should play when timer ends
-    active: Boolean      // Whether timer is currently running
+        startTime: Number,   // Initial timer duration in seconds
+        sound: Boolean,      // Whether sound should play when timer ends
+        active: Boolean      // Whether timer is currently running
 }
 ```
 
@@ -372,6 +373,7 @@ TimeData: {
 |------------|------------|--------------|-------------|
 | `vbTimer` | `newTimeData: `[`TimeData`](#type-timedata) | Guest Permissions | Retrieves the current timer data for the virtual bar. |
 | `timerOn` | `time: boolean` | Teacher Permissions | Returns whether or not there is an active timer. |
+| `timerSound` | _None_ | Any | Plays when the timer ends and sound is enabled. |
 
 ### Update Sockets
 
@@ -386,16 +388,16 @@ CustomPollData: {
         classroomPolls: Number[],   // Array of poll IDs shared with the classroom
         userCustomPolls: Number[],  // Array of poll IDs the user has access to (owned + shared)    
         customPollsData: {          // Object containing poll data
-        [pollId: number]: {
+        [polId: number]: {
             id: Number,
-            owner: Number,
-            name: String,
-            prompt: String,
-            answers: String[],  // Parsed from JSON
-            textRes: Boolean,
-            blind: Boolean,
-            weight: Number,
-            public: Boolean
+                owner: Number,
+                name: String,
+                prompt: String,
+                answers: String[],  // Parsed from JSON
+                textRes: Boolean,
+                blind: Boolean,
+                weight: Number,
+                public: Boolean
         }
     }
 }
@@ -407,9 +409,9 @@ Quizzes are not currently functional.
 ```typescript
 Quiz: {
     questions: String[],        // Array of quiz questions
-    totalScore: Number,         // Maximum possible score
-    numOfQuestions: Number,     // Total number of questions
-    pointsPerQuestion: Number   // Score per question (totalScore / numOfQuestions)
+        totalScore: Number,         // Maximum possible score
+        numOfQuestions: Number,     // Total number of questions
+        pointsPerQuestion: Number   // Score per question (totalScore / numOfQuestions)
 }
 ```
 
@@ -418,8 +420,8 @@ Quiz: {
 ```typescript
 Plugin: {
     id: Number,      // The plugin's ID
-    name: String,    // The plugin's name
-    url: String      // The plugin's URL
+        name: String,    // The plugin's name
+        url: String      // The plugin's URL
 }
 ```
 
@@ -432,9 +434,9 @@ PreviousPoll: {
         date: String,           // Date of the poll in format "M/D/YYYY"
         data: {
         prompt: String,     // Poll question/prompt
-        names: String[],    // Array of student names who responded
-        letter: String[],   // Array of button responses
-        text: String[].     // Array of text responses
+            names: String[],    // Array of student names who responded
+            letter: String[],   // Array of button responses
+            text: String[].     // Array of text responses
     };
 }
 ```
@@ -445,33 +447,33 @@ PreviousPoll: {
 ```typescript
 Classroom: {
     id: Number,
-    className: String,
-    isActive: Boolean,
-    students: {
-    [username: String]: {
-        username: String,
-        tags: String,               // Comma-separated list of tags
-        classPermissions: Number,   // Permission level
-        activeClasses: String[],    // List of active class IDs
-    },
-    sharedPolls: Number[],          // List of shared poll IDs
-    poll: Poll,                     // Current poll data
-    key: String,                    // Class key
-    lesson: Object,                 // Lesson data
-    activeLesson: Boolean,          // Whether a lesson is active
-    currentStep: Number,            // Current lesson step
-    quiz: Boolean,                  // Whether a quiz is active
-    mode: String,                   // Current class mode
-    permissions: ClassPermissions,  // Class permission data
-    pollHistory: PreviousPoll[],    // List of previous poll data
-    tagNames: String[],
-    settings: {
-    mute: Boolean,
-    filter: String,
-    sort: String,
-    timer: Timer                   // Timer data
+        className: String,
+        isActive: Boolean,
+        students: {
+        [username: String]: {
+            username: String,
+                tags: String,               // Comma-separated list of tags
+                classPermissions: Number,   // Permission level
+                activeClasses: String[],    // List of active class IDs
+        },
+        sharedPolls: Number[],          // List of shared poll IDs
+            poll: Poll,                     // Current poll data
+            key: String,                    // Class key
+            lesson: Object,                 // Lesson data
+            activeLesson: Boolean,          // Whether a lesson is active
+            currentStep: Number,            // Current lesson step
+            quiz: Boolean,                  // Whether a quiz is active
+            mode: String,                   // Current class mode
+            permissions: ClassPermissions,  // Class permission data
+            pollHistory: PreviousPoll[],    // List of previous poll data
+            tagNames: String[],
+            settings: {
+            mute: Boolean,
+                filter: String,
+                sort: String,
+                timer: Timer                   // Timer data
+        }
     }
-}
 ```
 
 <a id="type-user"></a>
@@ -479,21 +481,24 @@ Classroom: {
 ```typescript
 User: {
     id: Number,
-    username: String,
-    permissions: Number,
-    displayName: String
+        username: String,
+        permissions: Number,
+        displayName: String
 }
 ```
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
 | `classUpdate` | `classroomData: `[`Classroom`](#type-classroom) | Guest Permissions | Sends the client new classroom data. |
-| `customPollUpdate` | `customPollData: `[`CustomPollData`](#type-custompolldata) | Mod Permissions | Sends the client new custom poll data. |
+| `customPollUpdate` | `customPollData: `[`CustomPollData`](#type-custompolldata) | Mod/Teacher Permissions | Sends the client new custom poll data. |
 | `classBannedUsersUpdate` | `bannedUserData: string[]` | Teacher Permissions | Sends the client an updated banned users list. |
 | `managerUpdate` | `user: `[`User`](#type-user)`[]`<br>`classrooms: `[`Classroom`](#type-classroom)`[]` | Manager Permissions | Sends the client data needed for the manager panel. |
+| `apiKeyUpdated` | `newKey: string` | Student Permissions | Emitted after `refreshApiKey`. |
+| `pinUpdated` | `newPin: string` | Student Permissions | Emitted after `refreshPin`. |
 
 ### Digipog
 
 | Event Name | Parameters | Permissions | Description |
 |------------|------------|--------------|-------------|
-| `transferDigipogsResult` | `success: boolean`<br>`message: string` | Student Permissions | Relays the result after transferring digipogs between users. |
+| `awardDigipogsResponse` | `success: boolean`<br>`message: string` | Teacher Permissions | Result after awarding digipogs. |
+| `transferResponse` | `success: boolean`<br>`message: string` | Student Permissions | Result after transferring digipogs. |
