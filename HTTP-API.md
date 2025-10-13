@@ -11,7 +11,7 @@ FBJS_URL = 'http://172.16.3.100:420/api'
 API_KEY = 'get your own api key and put it here'
 ```
 
-You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/apikey`.
+You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/profile`.
 ## Prepare header for API calls
 ```py
 headers = {
@@ -40,7 +40,7 @@ Set the address for the FormbarJS instance you wish to connect to, and your API 
 const FBJS_URL = 'http://172.16.3.100:420/api';
 const API_KEY = 'get ur own api key and put it here';
 ```
-You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/apikey`.
+You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/profile`.
 ## Prepare header for API calls
 ```JS
 let reqOptions =
@@ -69,20 +69,22 @@ fetch(`${FBJS_URL}/me`, reqOptions)
    });
 ```
 
-# API
+# Overview
 
 ## Authentication
-Requires api in header
+Each request must include an `API` header with a valid API key. You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/profile`.
 
 ## Permissions
-Permissions are in order from highest to least permissions.
+Permissions are hierarchical (higher number includes all capabilities of lower numbers):
 
-Manager - 5<br>
-Teacher - 4<br>
-Mod - 3<br>
-Student - 2<br>
-Guest - 1<br>
-Banned - 0
+| Role    | Level |
+|---------|-------|
+| Manager | 5     |
+| Teacher | 4     |
+| Mod     | 3     |
+| Student | 2     |
+| Guest   | 1     |
+| Banned  | 0     |
 
 ## Returnable Objects
 
@@ -134,107 +136,837 @@ Key: {
 
 ## Endpoints
 
-### Me
-Shows the user's data based on your API key.
+| Method | Path                                             | Permission Level     | Description                                                  |
+|--------|--------------------------------------------------|----------------------|--------------------------------------------------------------|
+| GET    | /api/me                                          | Any (API or session) | Provides user's data based on API key/session.              |
+| GET    | /api/class/{classId}                             | Student in class     | Class snapshot (students, poll, settings).                  |
+| GET    | /api/class/{classId}/students                    | Manage class         | Students of class (includes guests if present).             |
+| GET    | /api/class/{classId}/polls                       | Student in class     | Current poll status and aggregated responses.               |
+| GET    | /api/class/{classId}/permissions                 | Student in class     | Class permission thresholds.                                |
+| GET    | /api/class/{classId}/active                      | Manage class         | Whether the class is currently active.                      |
+| GET    | /api/class/{classId}/banned                      | Manage students      | List of banned users in the class.                          |
+| GET    | /api/class/{classId}/help/request                | Student in class     | Create a help ticket for the requester.                     |
+| GET    | /api/class/{classId}/students/{userId}/help/delete | Control polls      | Delete a student's help ticket.                             |
+| GET    | /api/class/{classId}/students/{userId}/break/approve | Break & Help      | Approve a student's break request.                          |
+| POST   | /api/class/{classId}/students/{userId}/break/deny | Break & Help        | Deny a student's break request.                             |
+| POST   | /api/class/{classId}/break/request               | Student in class     | Request a break in the current class.                       |
+| POST   | /api/class/{classId}/break/end                   | Student in class     | End the current user's break.                               |
+| POST   | /api/class/{classId}/start                       | Manage class         | Start the class session.                                    |
+| POST   | /api/class/{classId}/end                         | Manage class         | End the class session.                                      |
+| POST   | /api/class/{classId}/join                        | Guest                | Join the current class session.                             |
+| POST   | /api/class/{classId}/leave                       | Guest                | Leave the current class session (remain in classroom).      |
+| POST   | /api/room/{code}/join                            | Guest                | Join a classroom by invite/code.                            |
+| POST   | /api/class/{classId}/leave                       | Guest                | Leave the classroom entirely (room leave).                  |
+| GET    | /api/room/{id}/links                             | Member of class      | Get class links.                                            |
+| POST   | /api/room/{id}/links/add                         | Teacher              | Add a class link.                                           |
+| POST   | /api/room/{id}/links/change                      | Teacher              | Update a class link.                                        |
+| POST   | /api/room/{id}/links/remove                      | Teacher              | Remove a class link.                                        |
+| GET    | /api/room/tags                                   | Member of class      | Get class tags.                                             |
+| POST   | /api/room/tags                                   | Teacher              | Set class tags.                                             |
+| POST   | /api/class/{classId}/polls/create                | Control polls        | Create/start a poll (legacy or object body supported).      |
+| POST   | /api/class/{classId}/polls/end                   | Control polls        | End the current poll.                                       |
+| POST   | /api/class/{classId}/polls/clear                 | Control polls        | Clear the current poll (no save).                           |
+| POST   | /api/class/{classId}/polls/response              | Student in class     | Submit a poll response.                                     |
+| POST   | /api/digipogs/award                              | Manage class         | Award digipogs to a user.                                   |
+| POST   | /api/digipogs/transfer                           | Student              | Transfer digipogs between users (PIN required).             |
+| GET    | /api/user/{id}                                   | Any                  | Public user info; includes email for self/manager.          |
+| GET    | /api/user/{id}/ownedClasses                      | Teacher/self/manager | List classes owned by the user.                             |
+| GET    | /api/user/{id}/class                             | Self/manager         | The user's active class (id, name) if any.                  |
+| GET    | /api/apiPermissionCheck                          | Logged-in in class   | Check if API key user has a specific class capability.      |
 
-#### URL
-```GET /me```
+## Endpoint Information
+This includes information regarding both endpoint responses and parameters.
 
-#### Authentication
-Any permission level.
+## GET /me
 
-#### Response
-| Parameter        | Type                      | Permissions | Description                                                                                                                                                                                                                                                                                                                                                         |
-|------------------|---------------------------|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| loggedIn         | Boolean                   | Any         | Indicates whether the user is currently logged in or not. A value of true means the user is logged in, while false means the user is not logged in.                                                                                                                                                                                                                 |
-| id               | Integer                   | Any         | The unique identifier for the user. This could be used to reference the user in other parts of the system.                                                                                                                                                                                                                                                          |
-| username         | String                    | Any         | The username of the user. This is typically used for display purposes and may also be used for identification in some systems.                                                                                                                                                                                                                                      |
-| permissions      | Integer                   | Any         | The permissions level of the user. This could be used to control what actions the user is allowed to perform in the system.                                                                                                                                                                                                                                         |
-| classPermissions | Integer                   | Any         | The permissions level of the user within a specific class or course. This could be used to control what actions the user is allowed to perform within a specific class.                                                                                                                                                                                             |
-| help             | Object \| False \| Null   | Any         | If there is no help ticket, the value of help will be null. If there is a help ticket, the value of help will be an object that represents the help ticket. For more details about the structure of the help object, please refer to the [help object documentation.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#help)                                  |
-| break            | String \| Boolean \| Null | Any         | If the user is logged out, the value of break will be null. If the user is logged in and not on break, the value of break will be false. If the user is logged in and on break, the value of break will be true. If the user is logged in and a break request is being processed, the value of break will be a string that describes the break request.             |
-| quizScore        | String \| Null            | Any         | If the user is logged out, the value of quizScore will be null. If the user is logged in and has not taken a quiz, the value of quizScore will be an empty string. If the user is logged in and has taken a quiz, the value of quizScore will be a string that represents the user's score from the quiz. The score will be in the format "your score/total score". |
-| pogMeter         | Integer \| Null           | Any         | If the user is logged out, the value of pogMeter will be null. If the user is logged in and has not answered a question correctly, the value of pogMeter will be an empty string. If the user is logged in and has answered a question correctly, the value of pogMeter will be an integer that represents the user's progress towards the next digipog.            |
+### Response
 
+| Parameter        | Type                      | Permissions | Description |
+|------------------|---------------------------|-------------|-------------|
+| loggedIn         | Boolean                   | Any         | Whether the user is currently logged in. |
+| id               | Integer                   | Any         | The user’s unique identifier. |
+| email            | String                    | Any         | The user’s email address. |
+| permissions      | Integer                   | Any         | The user’s global permission level. |
+| classPermissions | Integer                   | Any         | The user’s permission level within a class. |
+| help             | Object \| False \| Null   | Any         | `null` if no help ticket exists; otherwise an object representing the user’s help ticket. See [help object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#help). |
+| break            | String \| Boolean \| Null | Any         | `null` if logged out, `false` if not on break, `true` if on break, or a string describing a pending break request. |
+| quizScore        | String \| Null            | Any         | User’s quiz score in the format `"score/total"`, or `null`/empty if not applicable. |
+| pogMeter         | Integer \| Null           | Any         | User’s current pog meter progress, or `null` if not logged in. |
 
-### Class
-Shows class's data.
+---
 
-#### URL
-```GET /class/{classId}```
+## GET /class/{classId}
 
-#### Authentication
-You must be a student and logged into the class.
+### Response
 
-#### Response
-| Parameter    | Type    | Permissions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Description                                                                                                                                                                                                                                                                                                   |
-|--------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| id           | Integer | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | The unique identifier of the class.                                                                                                                                                                                                                                                                           |
-| className    | String  | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | The name of the class.                                                                                                                                                                                                                                                                                        |
-| students     | Object  | <ul><li>loggedIn: Requires student permissions.</li><li>id: Requires student permissions.</li><li>username: Requires student permissions.</li><li>permissions: Requires mod permissions.</li><li>classPermissions: Requires mod permissions.</li><li>help: Requires mod permissions. When mod, you can only see if there is a help ticket. Teachers can see the [help object.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#help)</li><li>break: Requires mod permissions. When mod, you can only see if they are on break. Teachers can see the reason.</li><li>quizScore: Requires mod permissions.</li><li>pogMeter: Requires mod permissions.</li></ul> | An object containing the data of each student in the class. Each key in the object is the student's username, and the value is the student's data. For more details about the structure of the student object, refer to the [student object.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
-| poll         | Object  | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | An object representing the current poll. For more information refer to the [poll object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#poll)                                                                                                                                                         |
-| key          | String  | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |                                                                                                                                                                                                                                                                                                               |
-| lesson       | Object  | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | An object representing the current lesson.                                                                                                                                                                                                                                                                    |
-| activeLesson | Boolean | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | A boolean value indicating whether there is an active lesson.                                                                                                                                                                                                                                                 |
-| currentStep  | Integer | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | An integer representing the current step of the lesson.                                                                                                                                                                                                                                                       |
-| quiz         | Boolean | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | A boolean value indicating whether there is a quiz.                                                                                                                                                                                                                                                           |
-| mode         | String  | Student                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | A string representing the current mode, which could be poll, quiz, lesson, or game.                                                                                                                                                                                                                           |
+| Parameter    | Type    | Permissions | Description |
+|--------------|---------|-------------|-------------|
+| id           | Integer | Student     | The class’s unique identifier. |
+| className    | String  | Student     | The name of the class. |
+| students     | Object  | Mixed       | Object containing all students in the class. Each key is a username; each value is a [student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student).<br><br>**Permission details:**<ul><li>`loggedIn`, `id`, `username`: Student</li><li>`permissions`, `classPermissions`, `help`, `break`, `quizScore`, `pogMeter`: Mod or Teacher (teachers see full details)</li></ul> |
+| poll         | Object  | Student     | The current [poll object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#poll). |
+| key          | String  | Student     | Class access key. |
+| lesson       | Object  | Student     | The current lesson object. |
+| activeLesson | Boolean | Student     | Whether there’s an active lesson. |
+| currentStep  | Integer | Student     | The current lesson step. |
+| quiz         | Boolean | Student     | Whether there’s an active quiz. |
+| mode         | String  | Student     | The current mode (e.g., `poll`, `quiz`, `lesson`, `game`). |
 
+---
 
-### Students
-Shows all of a class's students.
+## GET /class/{classId}/students
 
-#### URL
-```GET /class/{classId}/students```
+### Response
 
-#### Authentication
-You must be a student and logged into the class.
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| students  | Object | Mixed       | Object of all students in the class. See [student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student).<br><br>**Permission details:**<ul><li>`loggedIn`, `id`, `username`: Student</li><li>`permissions`, `classPermissions`, `help`, `break`, `quizScore`, `pogMeter`: Mod or Teacher (teachers see full details)</li></ul> |
 
-#### Response
-| Parameter | Type   | Permissions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Description                                                                               |
-|-----------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| students  | Object | <ul><li>loggedIn: Requires student permissions.</li><li>id: Requires student permissions.</li><li>username: Requires student permissions.</li><li>permissions: Requires mod permissions.</li><li>classPermissions: Requires mod permissions.</li><li>help: Requires mod permissions. When mod, you can only see if there is a help ticket. Teachers can see the [help object.](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#help)</li><li>break: Requires mod permissions. When mod, you can only see if they are on break. Teachers can see the reason.</li><li>quizScore: Requires mod permissions.</li><li>pogMeter: Requires mod permissions.</li></ul> | [refer to student object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#student) |
+---
 
-### Class Poll
-Show a class's polls
+## GET /class/{classId}/polls
 
-#### Authentication
-You must be logged into the class.
+### Response
 
-#### URL
-```GET /class/{classId}/poll```
+| Parameter     | Type    | Permissions | Description |
+|---------------|---------|-------------|-------------|
+| status        | Boolean | Any         | Whether a poll is currently active. |
+| totalStudents | Integer | Any         | Total number of students in the class. |
+| responses     | Object  | Any         | Poll responses by option. See [poll response object](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#poll-response). |
+| textRes       | String  | Any         | The current poll question. |
+| prompt        | String  | Any         | The poll’s display text or question prompt. |
+| weight        | Boolean | Any         | Indicates the poll’s contribution weight to the quiz or pog meter. |
+| blind         | Boolean | Any         | Whether the poll is blind (students can’t see others’ responses). |
 
+---
 
-#### Response
-| Parameter     | Type    | Permissions | Description                                                                                                                                                                                                                                                                                                                                                                 |
-|---------------|---------|-------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| status        | Boolean | Any         | Indicates the current status of the poll. A value of true means a poll is active, while false means no poll is not active.                                                                                                                                                                                                                                                  |
-| totalStudents | Integer | Any         | Represents the total number of students in the class.                                                                                                                                                                                                                                                                                                                       |
-| responses     | Object  | Any         | An object that represents the current polls. Each key in the object is a possible response to the poll, and the value is the number of students who responded with that response. For more details about the structure of the polls object, please refer to the [poll response object documentation](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API#poll-response). |
-| textRes       | String  | Any         | The prompt or question of the current poll.                                                                                                                                                                                                                                                                                                                                 |
-| prompt        | String  | Any         | Indicates the weight of the poll. This value represents the contribution of the poll towards the final quiz score and pog meter.                                                                                                                                                                                                                                            |
-| weight        | Boolean | Any         | Indicates the weight of the poll. This value represents the contribution of the poll towards the final quiz score and pog meter.                                                                                                                                                                                                                                            |
-| blind         | Boolean | Any         | Indicates whether the poll is a blind poll. A value of true means the poll is blind (students can't see others' responses), while false means the poll is not blind.                                                                                                                                                                                                        |
+# API Reference
 
-### API Permission Check
-Check a user has enough permissions to access an endpoint from their API key. This is used to check permissions for 3rd party API's.
+---
 
-#### URL
-```GET /api/apiPermissionCheck```
+## GET /apiPermissionCheck
 
-#### Authentication
-You must be logged into the class.
+### Parameters
 
-#### Parameters
-| Parameter      | Type   | Description                                          |
-|----------------|--------|------------------------------------------------------|
-| api            | String | The API of the user you are checking permissions of. |
-| permissionType | String | The type of permission you are checking for          |
+| Parameter      | Type   | Permissions | Description |
+|----------------|--------|-------------|-------------|
+| api            | String | Any         | The API route or endpoint being checked. |
+| permissionType | String | Any         | The permission type to verify against the current user or class context. |
 
-#### Response
-| Status Code | Status                | Description                                                             |
-|-------------|-----------------------|-------------------------------------------------------------------------|
-| 200         | OK                    | An object with the property allowed set to true.                        |
-| 400         | Bad Request           | There's an issue with the provided parameters, it will return an error. |
-| 403         | Forbidden             | An object with the property reason which is why you are not allowed.    |
-| 500         | Internal Server Error | There was a error with the server.                                      |
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|------------|--------|-------------|-------------|
+| allowed    | Object | Any         | Returns `{ allowed: true }` if permitted, otherwise `{ reason: "..." }`. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 400    | Invalid or missing parameters. |
+| 403    | Permission denied. |
+| 500    | Internal server error. |
+
+---
+
+## GET /api/class/{id}/permissions
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Logged In   | The unique class ID. Must be a member of the class. |
+
+### Response
+
+| Parameter   | Type   | Permissions | Description |
+|--------------|--------|-------------|-------------|
+| thresholds   | Object | Teacher / Mod | Permission thresholds for the class. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 403    | User is not in the class. |
+| 404    | Class not active. |
+
+---
+
+## GET /api/class/{id}/active
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Logged In   | The class ID. Must be a member of the class. |
+
+### Response
+
+| Parameter | Type    | Permissions | Description |
+|-----------|---------|-------------|-------------|
+| isActive  | Boolean | Any         | Whether the class is currently active. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 403    | Not a member of the classroom. |
+| 500    | Server error. |
+
+---
+
+## GET /api/class/{id}/banned
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher / Mod | The class ID. |
+
+### Response
+
+| Parameter   | Type    | Permissions | Description |
+|--------------|---------|-------------|-------------|
+| id           | Number  | Teacher / Mod | Banned user ID. |
+| email        | String  | Teacher / Mod | User email. |
+| displayName  | String  | Teacher / Mod | Display name of the user. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 404    | Class not started. |
+| 500    | Server error. |
+
+---
+
+## GET /api/class/{id}/help/request
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Logged In   | Class ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | Returns a success message. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 403    | Not in class. |
+| 500    | `{ error: string }`. |
+
+---
+
+## GET /api/class/{id}/students/{userId}/help/delete
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher / Mod | Class ID. |
+| userId    | Number | Teacher / Mod | Student ID. |
+
+### Authentication
+
+Class permission: `controlPolls`
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | Success message. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | `{ error: string }`. |
+
+---
+
+## GET /api/class/{id}/students/{userId}/break/approve
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher / Mod | Class ID. |
+| userId    | Number | Teacher / Mod | Student ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | Success message. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 403    | Not permitted. |
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/class/{id}/students/{userId}/break/deny
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher / Mod | Class ID. |
+| userId    | Number | Teacher / Mod | Student ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | Success message. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 403    | Not permitted. |
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/class/{id}/break/request
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Logged In | Class ID. |
+
+### Body
+
+| Parameter | Type   | Required | Description |
+|-----------|--------|----------|-------------|
+| reason    | String | Yes      | Text reason for the break. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | Success message. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 400    | `{ error: 'A reason for the break must be provided.' }` |
+| 403/500| Authorization or server error. |
+
+---
+
+## POST /api/class/{id}/break/end
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Logged In | Class ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | Success message. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 403    | Authorization error. |
+| 500    | Server error. |
+
+---
+
+## POST /api/class/{id}/start
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher | Class ID. |
+
+### Authentication
+
+Class permission: `manageClass`
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | Success message. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | Server error. |
+
+---
+
+## POST /api/class/{id}/end
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher | Class ID. |
+
+### Authentication
+
+Class permission: `manageClass`
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | Success message. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | Server error. |
+
+---
+
+## POST /api/class/{id}/join
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Logged In | Class ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | `{ message: 'Success' }` |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/class/{id}/leave (session)
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Logged In | Class ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | `{ message: 'Success' }` |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 403    | Unauthorized. |
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/room/{code}/join
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| code      | String | Any         | Room code to join. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | `{ message: 'Success' }` |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/class/{id}/leave (room)
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Logged In | Class ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any         | `{ message: 'Success' }` |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | `{ error: string }`. |
+
+---
+
+## GET /api/room/{id}/links
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Member | The class ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| links     | Array  | Member | Array of `{ name: string, url: string }`. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/room/{id}/links/add
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher | The class ID. |
+
+### Body
+
+| Parameter | Type   | Required | Description |
+|-----------|--------|----------|-------------|
+| name      | String | Yes | Link display name. |
+| url       | String | Yes | URL to add. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Teacher | `'Link added successfully.'` |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 400    | `{ error: 'Name and URL are required.' }` |
+| 500    | Server error. |
+
+---
+
+## POST /api/room/{id}/links/change
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher | Class ID. |
+
+### Body
+
+| Parameter | Type   | Required | Description |
+|-----------|--------|----------|-------------|
+| name      | String | Yes | New name for the link. |
+| url       | String | Yes | Updated link URL. |
+| oldName   | String | Optional | Previous link name to replace. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Teacher | `'Link updated successfully.'` |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 400    | `{ error: 'Name and URL are required.' }` |
+| 500    | Server error. |
+
+---
+
+## POST /api/room/{id}/links/remove
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher | Class ID. |
+
+### Body
+
+| Parameter | Type   | Required | Description |
+|-----------|--------|----------|-------------|
+| name      | String | Yes | Link name to remove. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Teacher | `'Link removed successfully.'` |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 400    | `{ error: 'Name is required.' }` |
+| 500    | Server error. |
+
+---
+
+## GET /api/room/tags
+
+### Response
+
+| Parameter | Type    | Permissions | Description |
+|-----------|---------|-------------|-------------|
+| tags      | String[]| Any | Array of class tags. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 404    | `{ error: 'Class not found or not loaded.' }` |
+| 500    | Server error. |
+
+---
+
+## POST /api/room/tags
+
+### Body
+
+| Parameter | Type   | Required | Description |
+|-----------|--------|----------|-------------|
+| tags      | String[] | Yes | Array of tags to assign. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any | `'Success'`. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 400    | `{ error: 'tags must be an array of strings' }` |
+| 404/500| Not found or server error. |
+
+---
+
+## POST /api/class/{id}/polls/create
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher / Mod | Class ID. |
+
+### Body
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| prompt | String | Yes | Poll question or prompt. |
+| answers | Array | Yes | Array of `{ answer, weight, color }` objects. |
+| blind | Boolean | Optional | Whether the poll hides others' responses. |
+| weight | Number | Optional | Poll weight for scoring. |
+| tags | String[] | Optional | Associated tags. |
+| studentsAllowedToVote | String[] | Optional | Restrict who can vote. |
+| allowTextResponses | Boolean | Optional | Enables free-text responses. |
+| allowMultipleResponses | Boolean | Optional | Allow selecting multiple answers. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Teacher / Mod | `'Success'`. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/class/{id}/polls/end
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher / Mod | Class ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any | `'Success'`. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/class/{id}/polls/clear
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Teacher / Mod | Class ID. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any | `'Success'`. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/class/{id}/polls/response
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Logged In | Class ID. |
+
+### Body
+
+| Parameter | Type   | Required | Description |
+|-----------|--------|----------|-------------|
+| response  | String | Yes | Chosen response option. |
+| textRes   | String | Optional | Additional text response if enabled. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| message   | String | Any | `'Success'`. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/digipogs/award
+
+### Body
+
+| Parameter | Type   | Required | Description |
+|-----------|--------|----------|-------------|
+| from      | Number | Yes | Awarder user ID. |
+| to        | Number | Yes | Recipient user ID. |
+| amount    | Number | Yes | Amount of digipogs. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| success   | Boolean| Manager / Teacher | Indicates success. |
+| message   | String | Any | Message response. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 400    | `{ success: false, message: string }`. |
+| 500    | `{ error: string }`. |
+
+---
+
+## POST /api/digipogs/transfer
+
+### Body
+
+| Parameter | Type   | Required | Description |
+|-----------|--------|----------|-------------|
+| from      | Number | Yes | Sender ID. |
+| to        | Number | Yes | Receiver ID. |
+| amount    | Number | Yes | Amount of digipogs. |
+| pin       | String | Yes | Transfer verification PIN. |
+| reason    | String | Optional | Transfer reason. |
+
+### Response
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| success   | Boolean| Any | Whether transfer succeeded. |
+| message   | String | Any | Response message. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 400    | `{ success: false, message: string }`. |
+| 500    | `{ error: string }`. |
+
+---
+
+## GET /api/user/{id}
+
+### Path Parameters
+
+| Parameter | Type   | Permissions | Description |
+|-----------|--------|-------------|-------------|
+| id        | Number | Any         | User ID. |
+
+### Response
+
+| Parameter     | Type     | Permissions     | Description |
+|----------------|----------|-----------------|-------------|
+| id             | Number   | Any             | The user’s unique identifier. |
+| email          | String   | Teacher/Manager | The user’s email address. Hidden from students and other users without permission. |
+| permissions    | Number   | Any             | The user’s global permission level. |
+| digipogs       | Number   | Any             | The total number of digipogs the user currently holds. |
+| displayName    | String   | Any             | The user’s chosen display name. |
+| verified       | Boolean  | Any             | Whether the user’s account has been verified. |
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| 404    | `{ error: 'User not found.' }` |
+| 500    | `{ error: string }` |
