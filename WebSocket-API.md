@@ -77,10 +77,10 @@ const socket = io(FORMBAR_URL, {
 
 ## Connect to the Formbar
 To detect when you're connected, listen to the 'connect' event. From here, you can begin emitting and listening to various events.
+When connected, a `setClass` event will automatically be emitted. If you wish to manually get your active class in the future, then emit a `getActiveClass` event.
 ```JS
 socket.on('connect', () => {
     console.log('Connected');
-    socket.emit('getActiveClass');
 });
 
 socket.on('setClass', (newClassId) => {
