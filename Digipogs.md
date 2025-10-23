@@ -4,12 +4,26 @@ Digipogs are digital [pogs](https://en.wikipedia.org/wiki/Milk_caps_(game)). Pog
 Each student's Digipogs and Pog Meter status can be seen on their profile.
 
 ## Earning
-When you submit an answer to a poll for the first time, your "Pog Meter" increases. Teachers may configure certain questions and responses to fill pog meters faster by "weight". When the pog meter is filled, that user receives a digipog. Teachers can also award digipogs directly to students in their student card on the control panel.
+When you submit an answer to a poll for the first time, your "Pog Meter" increases. Teachers may configure certain questions and responses to fill pog meters faster by "weight". When the pog meter reaches 500 points, that user receives a random amount of digipogs (1-10) and the meter resets. Teachers can also award digipogs directly to students in their student card on the control panel.
+
+### Pog Meter Details
+- Each poll response increases the pog meter by 100 × response weight
+- When the meter reaches 500 points, the user earns 1-10 random digipogs
+- The meter resets to 0 after earning digipogs
+- Only the first response to each poll counts toward the pog meter
 
 ## Transferring
-When digipogs are transferred between users, Formbar takes a 5% cut of the transfer. This is to control artificial inflation.
+When digipogs are transferred between users, Formbar takes a 10% cut of the transfer. This is to control artificial inflation. The tax is automatically added to the Formbar Developer Pool (ID 0).
 
 As an added layer of security, and for physical implementations, you will need the digipog PIN number of the user sending the pogs. This can be found and reset in the user's profile page.
+
+## Digipog Pools
+Digipog pools allow users to create shared pools of digipogs that can be distributed among members. Key features:
+- Users can create up to 5 pools
+- Pool owners can add/remove members
+- Pool funds can be distributed equally among all members
+- Pools can receive transfers directly (set `pool: true` in transfer data)
+- The Formbar Developer Pool (ID 0) automatically receives the 10% tax from all transfers
 
 # Digipog Implementation Tutorials
 Below are brief tutorials on how to build an application that transfers digipogs with Formbar's HTTP API or WS API.
@@ -17,17 +31,11 @@ Below are brief tutorials on how to build an application that transfers digipogs
 
 ## Socket
 ### Node.JS:
-If you want to verify the transaction, you will need your webtoken certificate public key. You can get this buy going to `/certs`
-```javascript
-const jwt = require('jsonwebtoken');
-// Get your public key from /certs
-const PUBLIC_KEY = `<cert here>`; 
-```
-Use it to verify and decrypt the information when the transferResponse is received:
+The transfer response is sent directly as a JSON object - no JWT verification needed:
 ```javascript
 socket.on("transferResponse", (response) => {
-    const verifiedResponse = jwt.verify(response, PUBLIC_KEY, { algorithms: ['RS256'] });
-    console.log("Transfer Response:", verifiedResponse);
+    console.log("Transfer Response:", response);
+    // response will be: { success: true/false, message: "..." }
 });
 ```
 Set up your socket.io to talk to the instance of Formbar you want to use, and provide your API key. API keys can be found in `/profile`
@@ -62,12 +70,7 @@ socket.on("connect", () => {
 ```
 Complete example:
 ```javascript
-// For verifying transaction
-const jwt = require('jsonwebtoken');
-// Get your public key from /certs
-const PUBLIC_KEY = `<cert here>`; 
-
-//Connect to Formbar WS API
+// Connect to Formbar WS API
 const io = require('socket.io-client');
 // Replace this address with the address of the Formbar you want to use.
 const socket = io("https://formbeta.yorktechapps.com/", {
@@ -92,21 +95,68 @@ socket.on("connect", () => {
     socket.emit("transferDigipogs", data);
 });
 
-// Check the transfer and verify once it's done
+// Check the transfer response
 socket.on("transferResponse", (response) => {
-    const verifiedResponse = jwt.verify(response, PUBLIC_KEY, { algorithms: ['RS256'] });
-    console.log("Transfer Response:", verifiedResponse);
+    console.log("Transfer Response:", response);
+    // response will be: { success: true/false, message: "..." }
+});
+```
+
+## Pool Management
+
+### Creating a Pool
+```javascript
+socket.emit('poolCreate', {
+    name: 'Study Group Pool',
+    description: 'Pool for our study group'
+});
+```
+
+### Adding Members to a Pool
+```javascript
+socket.emit('poolAddMember', {
+    poolId: 123,
+    userId: 456
+});
+```
+
+### Removing Members from a Pool
+```javascript
+socket.emit('poolRemoveMember', {
+    poolId: 123,
+    userId: 456
+});
+```
+
+### Distributing Pool Funds
+```javascript
+socket.emit('poolPayout', {
+    poolId: 123
+});
+```
+
+### Deleting a Pool
+```javascript
+socket.emit('poolDelete', {
+    poolId: 123
+});
+```
+
+### Transferring to a Pool
+```javascript
+socket.emit('transferDigipogs', {
+    from: 1,
+    to: 123,  // Pool ID
+    amount: 50,
+    reason: 'Contribution to study group',
+    pin: 1234,
+    pool: true  // Important: set this to true for pool transfers
 });
 ```
 
 ## HTTP
 ### Node.JS:
-If you want to verify the transaction, you will need your webtoken certificate public key. You can get this buy going to `/certs`
-```javascript
-const jwt = require('jsonwebtoken');
-const PUBLIC_KEY = '<cert here>';
-```
-Get the connection and data ready. See the websocket tutorial above for details
+The HTTP API returns the response directly as JSON - no JWT verification needed:
 ```javascript
 const FORMBAR_ADDRESS = 'https://formbeta.yorktechapps.com';
 
@@ -121,7 +171,6 @@ const payload = {
 ```
 Make the request
 ```javascript
-// Get the token from the response and check it exists
 fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -129,17 +178,13 @@ fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
 }).then((transferResult) => {
     return transferResult.json();
 }).then((responseData) => {
-    const { token } = responseData;
-    const decoded = jwt.verify(token, PUBLIC_KEY, { algorithms: ['RS256'] });
-    console.log(decoded);
+    console.log("Transfer Response:", responseData);
+    // responseData will be: { success: true/false, message: "..." }
 });
 ```
 Complete code
 ```javascript
-const jwt = require('jsonwebtoken');
-
 const FORMBAR_ADDRESS = 'https://formbeta.yorktechapps.com';
-const PUBLIC_KEY = '<cert here>';
 
 // Get the data ready
 const payload = {
@@ -150,7 +195,7 @@ const payload = {
     pin: 1234
 };
 
-// Get the token from the response and check it exists
+// Make the transfer request
 fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -158,8 +203,8 @@ fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
 }).then((transferResult) => {
     return transferResult.json();
 }).then((responseData) => {
-    const { token } = responseData;
-    const decoded = jwt.verify(token, PUBLIC_KEY, { algorithms: ['RS256'] });
-    console.log(decoded);
+    console.log("Transfer Response:", responseData);
+    // responseData will be: { success: true/false, message: "..." }
 });
 ```
+
