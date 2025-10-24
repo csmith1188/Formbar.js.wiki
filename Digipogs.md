@@ -102,6 +102,84 @@ socket.on("transferResponse", (response) => {
 });
 ```
 
+### Python:
+For Python, you'll need to install the `python-socketio` package:
+```bash
+pip install python-socketio
+```
+
+The transfer response is sent directly as a JSON object - no JWT verification needed:
+```python
+import socketio
+
+sio = socketio.Client()
+
+@sio.event
+def transferResponse(response):
+    print("Transfer Response:", response)
+    # response will be: { "success": true/false, "message": "..." }
+```
+
+Set up your socket.io client to talk to the instance of Formbar you want to use, and provide your API key. API keys can be found in `/profile`:
+```python
+# Replace this address with the address of the Formbar you want to use.
+sio.connect('https://formbeta.yorktechapps.com/', headers={'api': '<API KEY HERE>'})
+```
+
+You will need to get all of the data you need to do the transaction. In this case, `from` and `to` are the ID numbers of the users. You can get these from each user's `/profile`. The `amount` is the number of digipogs, but remember, a percent of these will be removed as the transaction happens. `reason` is a string to be read by humans that explains why it was transferred. Finally. `pin` is the pin of the sender. You can find this in their `/profile`.
+
+```python
+# Example Data Object
+data = {
+    'from': 1,
+    'to': 2,
+    'amount': 10,
+    'reason': 'test',
+    'pin': 1234  # not a string!
+}
+```
+
+Once you have connected successfully, send the transfer:
+```python
+@sio.event
+def connect():
+    print("Connected to server")
+    sio.emit('transferDigipogs', data)
+```
+
+Complete example:
+```python
+import socketio
+
+sio = socketio.Client()
+
+# Replace this address with the address of the Formbar you want to use.
+sio.connect('https://formbeta.yorktechapps.com/', headers={'api': '<API KEY HERE>'})
+
+# Example Data Object
+data = {
+    'from': 1,
+    'to': 97,
+    'amount': 10,
+    'reason': 'test',
+    'pin': 6969
+}
+
+@sio.event
+def connect():
+    print("Connected to server")
+    # Send the transfer
+    sio.emit('transferDigipogs', data)
+
+@sio.event
+def transferResponse(response):
+    print("Transfer Response:", response)
+    # response will be: { "success": true/false, "message": "..." }
+
+# Keep the connection alive
+sio.wait()
+```
+
 ## Pool Management
 
 ### Creating a Pool
@@ -112,12 +190,26 @@ socket.emit('poolCreate', {
 });
 ```
 
+```python
+sio.emit('poolCreate', {
+    'name': 'Study Group Pool',
+    'description': 'Pool for our study group'
+})
+```
+
 ### Adding Members to a Pool
 ```javascript
 socket.emit('poolAddMember', {
     poolId: 123,
     userId: 456
 });
+```
+
+```python
+sio.emit('poolAddMember', {
+    'poolId': 123,
+    'userId': 456
+})
 ```
 
 ### Removing Members from a Pool
@@ -128,6 +220,13 @@ socket.emit('poolRemoveMember', {
 });
 ```
 
+```python
+sio.emit('poolRemoveMember', {
+    'poolId': 123,
+    'userId': 456
+})
+```
+
 ### Distributing Pool Funds
 ```javascript
 socket.emit('poolPayout', {
@@ -135,11 +234,23 @@ socket.emit('poolPayout', {
 });
 ```
 
+```python
+sio.emit('poolPayout', {
+    'poolId': 123
+})
+```
+
 ### Deleting a Pool
 ```javascript
 socket.emit('poolDelete', {
     poolId: 123
 });
+```
+
+```python
+sio.emit('poolDelete', {
+    'poolId': 123
+})
 ```
 
 ### Transferring to a Pool
@@ -152,6 +263,17 @@ socket.emit('transferDigipogs', {
     pin: 1234,
     pool: true  // Important: set this to true for pool transfers
 });
+```
+
+```python
+sio.emit('transferDigipogs', {
+    'from': 1,
+    'to': 123,  # Pool ID
+    'amount': 50,
+    'reason': 'Contribution to study group',
+    'pin': 1234,
+    'pool': True  # Important: set this to True for pool transfers
+})
 ```
 
 ## HTTP
@@ -206,5 +328,69 @@ fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
     console.log("Transfer Response:", responseData);
     // responseData will be: { success: true/false, message: "..." }
 });
+```
+
+### Python:
+For Python, you'll need to install the `requests` package:
+```bash
+pip install requests
+```
+
+The HTTP API returns the response directly as JSON - no JWT verification needed:
+```python
+import requests
+import json
+
+FORMBAR_ADDRESS = 'https://formbeta.yorktechapps.com'
+
+# Get the data ready
+payload = {
+    'from': 1,
+    'to': 2,
+    'amount': 10,
+    'reason': 'Transfer',
+    'pin': 1234
+}
+```
+
+Make the request:
+```python
+response = requests.post(
+    f'{FORMBAR_ADDRESS}/api/digipogs/transfer',
+    headers={'Content-Type': 'application/json'},
+    data=json.dumps(payload)
+)
+
+response_data = response.json()
+print("Transfer Response:", response_data)
+# response_data will be: { "success": true/false, "message": "..." }
+```
+
+Complete code:
+```python
+import requests
+import json
+
+FORMBAR_ADDRESS = 'https://formbeta.yorktechapps.com'
+
+# Get the data ready
+payload = {
+    'from': 1,
+    'to': 2,
+    'amount': 10,
+    'reason': 'Transfer',
+    'pin': 1234
+}
+
+# Make the transfer request
+response = requests.post(
+    f'{FORMBAR_ADDRESS}/api/digipogs/transfer',
+    headers={'Content-Type': 'application/json'},
+    data=json.dumps(payload)
+)
+
+response_data = response.json()
+print("Transfer Response:", response_data)
+# response_data will be: { "success": true/false, "message": "..." }
 ```
 
