@@ -184,6 +184,7 @@ sio.wait()
 
 ### Creating a Pool
 ```javascript
+// Javascript
 socket.emit('poolCreate', {
     name: 'Study Group Pool',
     description: 'Pool for our study group'
@@ -191,6 +192,7 @@ socket.emit('poolCreate', {
 ```
 
 ```python
+# Python
 sio.emit('poolCreate', {
     'name': 'Study Group Pool',
     'description': 'Pool for our study group'
@@ -199,6 +201,7 @@ sio.emit('poolCreate', {
 
 ### Adding Members to a Pool
 ```javascript
+// Javascript
 socket.emit('poolAddMember', {
     poolId: 123,
     userId: 456
@@ -206,6 +209,7 @@ socket.emit('poolAddMember', {
 ```
 
 ```python
+# Python
 sio.emit('poolAddMember', {
     'poolId': 123,
     'userId': 456
@@ -214,6 +218,7 @@ sio.emit('poolAddMember', {
 
 ### Removing Members from a Pool
 ```javascript
+// Javascript
 socket.emit('poolRemoveMember', {
     poolId: 123,
     userId: 456
@@ -221,6 +226,7 @@ socket.emit('poolRemoveMember', {
 ```
 
 ```python
+# Python
 sio.emit('poolRemoveMember', {
     'poolId': 123,
     'userId': 456
@@ -229,12 +235,14 @@ sio.emit('poolRemoveMember', {
 
 ### Distributing Pool Funds
 ```javascript
+// Javascript
 socket.emit('poolPayout', {
     poolId: 123
 });
 ```
 
 ```python
+# Python
 sio.emit('poolPayout', {
     'poolId': 123
 })
@@ -242,12 +250,14 @@ sio.emit('poolPayout', {
 
 ### Deleting a Pool
 ```javascript
+// Javascript
 socket.emit('poolDelete', {
     poolId: 123
 });
 ```
 
 ```python
+# Python
 sio.emit('poolDelete', {
     'poolId': 123
 })
@@ -255,6 +265,7 @@ sio.emit('poolDelete', {
 
 ### Transferring to a Pool
 ```javascript
+// Javascript
 socket.emit('transferDigipogs', {
     from: 1,
     to: 123,  // Pool ID
@@ -266,6 +277,7 @@ socket.emit('transferDigipogs', {
 ```
 
 ```python
+# Python
 sio.emit('transferDigipogs', {
     'from': 1,
     'to': 123,  # Pool ID
