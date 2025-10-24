@@ -1,131 +1,643 @@
+# Formbar.js Developer Setup Guide
 
-Follow these instructions to run Formbar.js on your local machine for development or testing.
+This comprehensive guide will help you set up Formbar.js for development, testing, and contribution. Follow these instructions to run Formbar.js on your local machine.
 
-# Setup 
+## Table of Contents
+1. [Quick Start](#quick-start)
+2. [Prerequisites](#prerequisites)
+3. [Basic Setup](#basic-setup)
+4. [Advanced Configuration](#advanced-configuration)
+5. [Development Workflow](#development-workflow)
+6. [Testing](#testing)
+7. [Debugging](#debugging)
+8. [Contributing](#contributing)
+9. [Troubleshooting](#troubleshooting)
 
-Basic set up for Formbar.js. This is required for Formbar.js to run properly on your local machine.
+---
+
+## Quick Start
+
+For a quick development setup:
+
+```bash
+git clone https://github.com/csmith1188/Formbar.js.git
+cd Formbar.js
+npm install
+cp .env-template .env
+npm run init-db
+npm run migrate
+npm run dev
+```
+
+Visit `http://localhost:420` to access your local Formbar.js instance.
+
+---
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) (Version 14.x or higher recommended)
-- [npm](https://www.npmjs.com/get-npm) (Usually comes with Node.js)
-- [Git](https://git-scm.com/) (To clone the repository)
+### Required Software
+- **[Node.js](https://nodejs.org/)** (Version 14.x or higher recommended)
+- **[npm](https://www.npmjs.com/get-npm)** (Usually comes with Node.js)
+- **[Git](https://git-scm.com/)** (To clone the repository)
 
-## 1. Clone the Repository
+### Optional but Recommended
+- **Code Editor**: VS Code, WebStorm, or your preferred editor
+- **Database Browser**: SQLite Browser for database inspection
+- **API Testing Tool**: Postman or Insomnia for API testing
 
-If you have not already, clone Formbar.js from GitHub:
+### System Requirements
+- **Operating System**: Windows, macOS, or Linux
+- **Memory**: 4GB RAM minimum, 8GB recommended
+- **Storage**: 1GB free space for dependencies and database
+- **Network**: Internet connection for package installation
+
+---
+
+## Basic Setup
+
+### 1. Clone the Repository
+
+Clone Formbar.js from GitHub:
 
 ```bash
 git clone https://github.com/csmith1188/Formbar.js.git
 cd Formbar.js
 ```
 
-This will download the main branch. If you want to develop for Formbeta, you can use the RC (Release Candidate, most recent stable)...
+#### Branch Selection
+Choose the appropriate branch for your development needs:
+
 ```bash
+# Main branch (stable)
+git checkout main
+
+# Release Candidate (most recent stable)
 git switch RC
-```
-... or the DEV branch (experimental testing branch).
-```bash
+
+# Development branch (experimental features)
 git switch DEV
 ```
 
-## 2. Install Dependencies
+### 2. Install Dependencies
 
-Install the necessary Node.js packages:
+Install all required Node.js packages:
 
 ```bash
 npm install
 ```
 
-## 3. Configure Environmental Variables
+This will install all dependencies listed in `package.json`, including:
+- Express.js for web server
+- Socket.io for real-time communication
+- SQLite3 for database
+- Winston for logging
+- And many more...
 
-Copy and edit the .env file provided:
+### 3. Environment Configuration
+
+Copy the environment template and configure your settings:
 
 ```bash
 cp .env-template .env
-# Edit .env as needed in your preferred editor
 ```
 
-## 4. Run Database Init
+Edit the `.env` file with your preferred editor:
 
-Initialize the database:
+```env
+# Server Configuration
+PORT=420
+NODE_ENV=development
+
+# Database (SQLite - no additional setup required)
+# Database file will be created automatically
+
+# Email Configuration (Optional)
+EMAIL_ENABLED=false
+EMAIL_USER=your-email@example.com
+EMAIL_PASSWORD=your-app-password
+
+# Google OAuth (Optional)
+GOOGLE_OAUTH_ENABLED=false
+GOOGLE_CLIENT_ID=your-client-id
+GOOGLE_CLIENT_SECRET=your-client-secret
+
+# IP Management (Optional)
+WHITELIST_ENABLED=false
+BLACKLIST_ENABLED=false
+```
+
+### 4. Database Initialization
+
+Initialize the SQLite database with required tables:
 
 ```bash
 npm run init-db
 ```
 
-## 5. Start the Application
+This creates:
+- User tables
+- Classroom tables
+- Poll tables
+- Digipog economy tables
+- Transaction logs
+- And more...
 
-To begin using Formbar.js, run the following command. If you have followed all the steps successfully, you will now be running Formbar.js locally
+### 5. Run Database Migrations
+
+Apply any pending database migrations:
 
 ```bash
-node app
+npm run migrate
 ```
 
-Congrats! You are now running Formbar.js locally.
+### 6. Start the Application
 
-# Advanced Setup
+#### Development Mode (Recommended)
+```bash
+npm run dev
+```
+This uses nodemon for automatic restart on file changes.
 
-Advanced set up for Formbar.js. This is not required for Formbar.js to run properly on your local machine.
+#### Production Mode
+```bash
+npm start
+```
 
-> Note: All instructions will assume you have completed the normal set up and will omit such instructions simplicity's sake.
+#### Manual Start
+```bash
+node app.js
+```
 
-## Prerequisites 
+### 7. Verify Installation
 
-- [Google Cloud Console](https://console.cloud.google.com)
-- An email to send automatic mail from
+1. Open your browser and navigate to `http://localhost:420`
+2. You should see the Formbar.js login page
+3. Create a test account to verify functionality
+4. Check the console for any error messages
 
-> Note: Skip to step 5 if only setting up the email.
+---
 
-## 1. Create a Google Cloud Project
+## Advanced Configuration
 
-If you have not already, navigate to Google Cloud Console and create a Google Cloud Project by clicking the `Select a project` button on the top left.
+### Email System Setup
 
-> Note: When prompted to name your new project, preferably name it something appropriate, such as `FormbarOAuth`
+Enable email functionality for password resets and notifications:
 
-## 2.  Enable the People API
+#### 1. Gmail Setup (Recommended)
+1. Enable 2-factor authentication on your Gmail account
+2. Generate an App Password:
+   - Go to Google Account settings
+   - Security → 2-Step Verification → App passwords
+   - Generate a new app password for "Mail"
 
-In the dashboard, go to `APIs & Services` > `Library`. Search for `Google People API` and enable it.
+#### 2. Update Environment Variables
+```env
+EMAIL_ENABLED=true
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASSWORD=your-app-password
+```
 
-## 3. Configure OAuth Consent Screen
+#### 3. Alternative Email Providers
+Configure SMTP settings for other providers:
+```env
+EMAIL_HOST=smtp.your-provider.com
+EMAIL_PORT=587
+EMAIL_SECURE=false
+```
 
-Go to `APIs & Services` > `OAuth consent screen`. Click on `Get Started`. Fill out required info and save.
+### Google OAuth Setup
 
-## 4. Create the OAuth Credentials
+Enable Google account login:
 
-Go to `APIs & Services` > `Credentials`. Click `Create Credentials` > `OAuth client ID`. Select application type `Web Application`.
+#### 1. Create Google Cloud Project
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Create a new project (e.g., "FormbarOAuth")
+3. Enable billing if required
 
-When configuring the URIs, they should be the following:
+#### 2. Enable APIs
+1. Navigate to "APIs & Services" → "Library"
+2. Search for "Google People API"
+3. Click "Enable"
 
-- Authorized JavaScript Origins: `http://localhost:420`
-- Authorized redirect URIs: `http://localhost:420/auth/google/callback`
+#### 3. Configure OAuth Consent Screen
+1. Go to "APIs & Services" → "OAuth consent screen"
+2. Click "Get Started"
+3. Fill out required information:
+   - App name: "Formbar.js"
+   - User support email: Your email
+   - Developer contact: Your email
+4. Save and continue
 
-## 5. Update the `.env` file
+#### 4. Create OAuth Credentials
+1. Go to "APIs & Services" → "Credentials"
+2. Click "Create Credentials" → "OAuth client ID"
+3. Select "Web Application"
+4. Configure URIs:
+   - **Authorized JavaScript Origins**: `http://localhost:420`
+   - **Authorized redirect URIs**: `http://localhost:420/auth/google/callback`
 
-Copy the `Client ID` and `Client secret` from your OAuth credentials.
-Update the following variables in the `.env` file:
+#### 5. Update Environment Variables
+```env
+GOOGLE_OAUTH_ENABLED=true
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
+```
+
+### IP Management Setup
+
+Configure IP whitelist/blacklist for access control:
 
 ```env
-# For the email API
-EMAIL_ENABLED='true' # Update to true
-EMAIL_USER='example-mailer@example.com' # Replace with your automailer email
-EMAIL_PASSWORD='example-password' # Replace with your automailer email password
-# For the Google API
-GOOGLE_OAUTH_ENABLED='true' # Update to true.
-GOOGLE_CLIENT_ID='example-id.apps.googleusercontent.com' # Replace with your Client ID.
-GOOGLE_CLIENT_SECRET='example-client_secret' # Replace with your Client secret.
+WHITELIST_ENABLED=true
+BLACKLIST_ENABLED=true
 ```
 
-> Note: Only update the relevant information below the API comments for the functionality you wish to enable.
+Use the Manager panel to manage IP lists after setup.
 
-## 6. Start the Application
+---
 
-Run Formbar.js to ensure you have completed the advanced set up properly
+## Development Workflow
+
+### Project Structure
+
+```
+Formbar.js/
+├── app.js                 # Main application entry point
+├── modules/               # Core application modules
+│   ├── class/            # Classroom management
+│   ├── user/             # User management
+│   ├── database.js       # Database operations
+│   ├── logger.js         # Logging system
+│   └── permissions.js    # Permission system
+├── routes/               # HTTP route handlers
+│   ├── api/              # REST API endpoints
+│   └── middleware/       # Route middleware
+├── sockets/              # WebSocket event handlers
+│   ├── middleware/        # Socket middleware
+│   └── polls/            # Poll-related sockets
+├── views/                # EJS templates
+├── static/               # Static assets (CSS, JS, images)
+├── database/             # Database initialization and migrations
+└── tests/                # Test files
+```
+
+### Development Scripts
 
 ```bash
-node app
+# Development with auto-restart
+npm run dev
+
+# Production mode
+npm start
+
+# Run tests
+npm test
+
+# Format code
+npm run format
+
+# Check code formatting
+npm run format:check
+
+# Initialize database
+npm run init-db
+
+# Run migrations
+npm run migrate
 ```
 
-If you have, you should no longer see the relevant messages for the functionality you enabled.
+### Code Organization
 
-Congrats! Your local instance of Formbar should have its full functionality. 
+#### Adding New Features
+1. **Routes**: Add HTTP endpoints in `routes/`
+2. **Sockets**: Add WebSocket events in `sockets/`
+3. **Modules**: Add business logic in `modules/`
+4. **Views**: Add templates in `views/`
+5. **Static**: Add assets in `static/`
+
+#### Database Changes
+1. Create migration files in `database/migrations/`
+2. Update schema in `database/init.sql`
+3. Test migrations with `npm run migrate`
+
+#### Testing New Features
+1. Write tests in appropriate `tests/` directories
+2. Run tests with `npm test`
+3. Ensure all tests pass before committing
+
+### Git Workflow
+
+```bash
+# Create feature branch
+git checkout -b feature/your-feature-name
+
+# Make changes and commit
+git add .
+git commit -m "Add your feature description"
+
+# Push to remote
+git push origin feature/your-feature-name
+
+# Create pull request on GitHub
+```
+
+---
+
+## Testing
+
+### Running Tests
+
+```bash
+# Run all tests
+npm test
+
+# Run specific test file
+npm test -- --testNamePattern="specific test"
+
+# Run tests in watch mode
+npm test -- --watch
+
+# Run tests with coverage
+npm test -- --coverage
+```
+
+### Test Structure
+
+```
+tests/
+├── modules/              # Module tests
+├── routes/               # Route tests
+├── sockets/              # Socket tests
+└── integration/          # Integration tests
+```
+
+### Writing Tests
+
+#### Example Test Structure
+```javascript
+describe('Poll Creation', () => {
+    test('should create poll with valid data', async () => {
+        const pollData = {
+            prompt: 'Test question',
+            answers: ['Option A', 'Option B']
+        };
+        
+        const result = await createPoll(classId, pollData, userSession);
+        expect(result).toBeDefined();
+    });
+});
+```
+
+#### Testing Guidelines
+1. **Unit Tests**: Test individual functions and modules
+2. **Integration Tests**: Test API endpoints and database operations
+3. **Socket Tests**: Test WebSocket event handling
+4. **Coverage**: Aim for high test coverage on critical paths
+
+---
+
+## Debugging
+
+### Logging System
+
+Formbar.js uses Winston for comprehensive logging:
+
+```javascript
+const { logger } = require('./modules/logger');
+
+// Log levels: error, warn, info, verbose, debug
+logger.log('info', 'User logged in', { userId: 123 });
+logger.log('error', 'Database connection failed', { error: err.message });
+```
+
+### Debug Configuration
+
+#### Environment Variables
+```env
+NODE_ENV=development
+LOG_LEVEL=debug
+```
+
+#### Database Debugging
+```bash
+# View database in SQLite Browser
+sqlite3 database/database.db
+
+# Common SQLite commands
+.tables
+.schema users
+SELECT * FROM users LIMIT 5;
+```
+
+#### Socket Debugging
+Enable Socket.io debugging:
+```env
+DEBUG=socket.io:*
+```
+
+### Common Debug Scenarios
+
+#### 1. Database Issues
+```bash
+# Check database file exists
+ls -la database/database.db
+
+# Reinitialize database
+rm database/database.db
+npm run init-db
+npm run migrate
+```
+
+#### 2. Permission Issues
+- Check user permissions in database
+- Verify session data
+- Review permission middleware
+
+#### 3. Socket Connection Issues
+- Check WebSocket connection in browser dev tools
+- Verify Socket.io configuration
+- Check for CORS issues
+
+#### 4. Poll Issues
+- Verify poll data structure
+- Check student permissions
+- Review poll creation logic
+
+---
+
+## Contributing
+
+### Code Standards
+
+#### JavaScript Style
+- Use ES6+ features
+- Follow async/await patterns
+- Use meaningful variable names
+- Add JSDoc comments for functions
+
+#### Code Formatting
+```bash
+# Format code before committing
+npm run format
+
+# Check formatting
+npm run format:check
+```
+
+#### Database Standards
+- Use prepared statements
+- Handle errors gracefully
+- Use transactions for multi-step operations
+- Follow naming conventions
+
+### Pull Request Process
+
+1. **Fork the repository**
+2. **Create feature branch**: `git checkout -b feature/amazing-feature`
+3. **Make changes** following code standards
+4. **Add tests** for new functionality
+5. **Run tests**: `npm test`
+6. **Format code**: `npm run format`
+7. **Commit changes**: `git commit -m "Add amazing feature"`
+8. **Push to branch**: `git push origin feature/amazing-feature`
+9. **Create Pull Request**
+
+### Commit Message Format
+
+```
+type(scope): description
+
+Examples:
+feat(polls): add custom poll templates
+fix(auth): resolve session timeout issue
+docs(api): update WebSocket documentation
+test(users): add user creation tests
+```
+
+### Code Review Checklist
+
+- [ ] Code follows project standards
+- [ ] Tests are included and passing
+- [ ] Documentation is updated
+- [ ] No console.log statements in production code
+- [ ] Error handling is appropriate
+- [ ] Security considerations addressed
+
+---
+
+## Troubleshooting
+
+### Common Issues
+
+#### 1. Port Already in Use
+```bash
+# Find process using port 420
+lsof -i :420
+
+# Kill process
+kill -9 <PID>
+
+# Or use different port
+PORT=421 npm start
+```
+
+#### 2. Database Locked
+```bash
+# Check for running processes
+ps aux | grep node
+
+# Kill all Node processes
+pkill -f node
+
+# Restart application
+npm start
+```
+
+#### 3. Module Not Found
+```bash
+# Clear npm cache
+npm cache clean --force
+
+# Delete node_modules and reinstall
+rm -rf node_modules package-lock.json
+npm install
+```
+
+#### 4. Permission Denied
+```bash
+# Fix file permissions
+chmod +x app.js
+
+# Or run with sudo (not recommended)
+sudo npm start
+```
+
+#### 5. Environment Variables Not Loading
+- Ensure `.env` file exists in project root
+- Check for typos in variable names
+- Restart application after changes
+- Verify file permissions
+
+### Performance Issues
+
+#### 1. Slow Database Queries
+- Add database indexes
+- Use prepared statements
+- Optimize query structure
+- Consider connection pooling
+
+#### 2. Memory Leaks
+- Monitor memory usage
+- Check for event listener leaks
+- Review socket connection handling
+- Use Node.js profiling tools
+
+#### 3. High CPU Usage
+- Profile application with `--inspect`
+- Check for infinite loops
+- Optimize database queries
+- Review WebSocket event handling
+
+### Getting Help
+
+1. **Check Issues**: Search existing GitHub issues
+2. **Create Issue**: Provide detailed error information
+3. **Community**: Join discussions in GitHub Discussions
+4. **Documentation**: Review all documentation files
+5. **Logs**: Check application logs for error details
+
+### Useful Commands
+
+```bash
+# Check Node.js version
+node --version
+
+# Check npm version
+npm --version
+
+# View application logs
+tail -f logs/application-*.log
+
+# Check database integrity
+sqlite3 database/database.db "PRAGMA integrity_check;"
+
+# Monitor system resources
+htop
+# or
+top
+```
+
+---
+
+## Additional Resources
+
+- **Main Documentation**: See `home_docs.md` for user guide
+- **API Documentation**: See `http_api.md` for REST API
+- **WebSocket Documentation**: See `websocket_docs.md` for real-time API
+- **Digipog Documentation**: See `digipog_docs.md` for currency system
+- **GitHub Repository**: https://github.com/csmith1188/Formbar.js
+- **Issues**: https://github.com/csmith1188/Formbar.js/issues
+
+---
+
+*Happy coding! If you encounter any issues not covered in this guide, please create an issue on GitHub with detailed information about your setup and the problem you're experiencing.*
