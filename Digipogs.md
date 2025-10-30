@@ -26,7 +26,7 @@ Digipog pools allow users to create shared pools of digipogs that can be distrib
 - The Formbar Developer Pool (ID 0) automatically receives the 10% tax from all transfers
 
 # Digipog Implementation Tutorials
-Below are brief tutorials on how to build an application that transfers digipogs with Formbar's HTTP API or WS API.
+Below are brief tutorials on how to build an application that transfers digipogs with Formbar's HTTP API or WS API. There is a complete example at the bottom if that is desired.
 
 
 ## Socket
