@@ -181,7 +181,7 @@ sio.wait()
 ```
 
 ## Pool Management
-
+The following code snippets are examples. When used, the snippets should be reprogrammed for other purposes.
 ### Creating a Pool
 ```javascript
 // Javascript
