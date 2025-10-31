@@ -34,10 +34,9 @@ npm start
 ```
 
 ### First-Time Setup
-1. **Database Initialization**: Run `npm run init-db` to create the database
-2. **Configuration**: Copy `.env-template` to `.env` and configure your settings
-3. **Start Server**: Run `npm start` to launch the application
-4. **Access**: Navigate to `http://localhost:420` (or your configured port)
+1. **Configuration**: Copy `.env-template` to `.env` and configure your settings
+2. **Start Server**: Run `npm start` to launch the application
+3. **Access**: Navigate to `http://localhost:420` (or your configured port)
 
 ---
 
