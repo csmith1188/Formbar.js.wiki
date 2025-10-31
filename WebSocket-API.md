@@ -136,7 +136,7 @@ socket.on('connect_error', (error) => {
     */
     if (error.message == 'xhr poll error') {
         console.log('no connection');
-    else {
+    } else {
             console.log(error.message);
         }
 
