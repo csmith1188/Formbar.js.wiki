@@ -77,6 +77,7 @@ git switch RC
 # Development branch (experimental features)
 git switch DEV
 ```
+To test your branch again, be sure to use
 
 ### 2. Install Dependencies
 
