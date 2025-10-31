@@ -77,7 +77,7 @@ git switch RC
 # Development branch (experimental features)
 git switch DEV
 ```
-To test your branch again, be sure to use
+To test your branch again, be sure to use `node app` again.
 
 ### 2. Install Dependencies
 
