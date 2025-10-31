@@ -24,6 +24,7 @@ Formbar.js is a comprehensive classroom management and polling system that provi
 - Internet connection for real-time features
 
 ### Quick Installation
+In your terminal, copy this code:
 ```bash
 git clone https://github.com/csmith1188/Formbar.js.git
 cd Formbar.js
