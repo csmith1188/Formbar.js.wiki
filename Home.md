@@ -53,6 +53,7 @@ npm start
 ### Logging In
 1. Enter your username and password
 2. Click "Log In"
+3. If you forget your password, use the "Forgot password" feature
 
 ### Account Types
 - **Students**: Can join classes, participate in polls, earn digipogs
