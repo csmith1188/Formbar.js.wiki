@@ -17,7 +17,7 @@ This comprehensive guide will help you set up Formbar.js for development, testin
 
 ## Quick Start
 
-For a quick development setup:
+For a quick development setup, access the terminal and copy the following code:
 
 ```bash
 git clone https://github.com/csmith1188/Formbar.js.git
