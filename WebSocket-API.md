@@ -1,51 +1,7 @@
-# Usage in Python
+**Note:** Before doing this, you either need your own Formbar server running, or you need a public instance of Formbar that you can use.
 
-**IMPORTANT:** When sending websocket requests to Formbar, there are a few differences from the NodeJS way of making requests due to different implementations of SocketIO. When sending multiple arguments to Formbar, you will want to send them as a tuple. Additionally, True or False in Python will be converted to strings. In order to get around this, you will want to send them as numbers. True = 1 and False = 0.
-
-## Sending multiple arguments example with starting polls
-```py
-# The data sent is within a tuple: ()
-sio.emit('startPoll', ("1", False, "", [{"answer":"A","weight":1,"color":"#ff0000"}], {}, 1, [], [], [], [], False))
-```
-
-
-## Add python-socketio[client] library
-```py
-pip install "python-socketio[client]"
-```
-```py
-import socketio
-```
-
-## Set up Formbar URL and API key
-```py
-# Set your FormbarJS URL and API key
-FORMBAR_URL = 'http://172.16.3.159:420'
-API_KEY = 'get your own api key and put it here'
-```
-
-## Prepare socket for API calls
-Set the Formbar URL and API key with this. This will attempt to connect to Formbar and authenticate with the API key provided.
-```py
-sio = socketio.Client()
-```
-
-## Connect to the Formbar
-To detect when you're connected, listen to the 'connect' event. From here, you can begin emitting and listening to various events.
-```py
-@sio.event
-def connect():
-    print('Connected to Formbar')
-    sio.emit('getActiveClass')
-
-@sio.on('setClass')
-def on_set_class(new_class_id):
-    print(f'The user is currently in the class with id {new_class_id}')
-
-sio.connect(FORMBAR_URL, headers={'api': API_KEY})
-sio.wait()
-```
-From here, usage in Python is very much the same as NodeJS. Just remember to send True/False values as numbers and to use tuples as shown at the beginning when sending multiple arguments to Formbar.
+# Overview 
+This page details how external apps can interact with Formbar through the WebSocket API. This allows many actions such as reading polls and class information live as updates come through.
 
 # Usage in NodeJS
 
@@ -58,9 +14,9 @@ const { io } = require('socket.io-client');
 ```
 
 ## Set up Formbar URL and API key
-Set the address for the FormbarJS instance you wish to connect to, and your API Key...
+Set the IP address for the FormbarJS instance you wish to connect to, along with your API key
 ```JS
-const FORMBAR_URL = 'http://172.16.3.159:420/';
+const FORMBAR_URL = 'http://172.16.3.159:420/'; // Example ip
 const API_KEY = 'get ur own api key and put it here';
 ```
 You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/apikey`.
@@ -145,6 +101,55 @@ socket.on('connect_error', (error) => {
         }, 5000);
     });
 ```
+
+# Usage in Python
+
+**IMPORTANT:** When sending websocket requests to Formbar, there are a few differences from the NodeJS way of making requests due to different implementations of SocketIO. When sending multiple arguments to Formbar, you will want to send them as a tuple. Additionally, True or False in Python will be converted to strings. In order to get around this, you will want to send them as numbers. True = 1 and False = 0.
+
+## Sending multiple arguments example with starting polls
+```py
+# The data sent is within a tuple: ()
+sio.emit('startPoll', ("1", False, "", [{"answer":"A","weight":1,"color":"#ff0000"}], {}, 1, [], [], [], [], False))
+```
+
+
+## Add python-socketio[client] library
+```py
+pip install "python-socketio[client]"
+```
+```py
+import socketio
+```
+
+## Set up Formbar URL and API key
+```py
+# Set your FormbarJS URL and API key
+FORMBAR_URL = 'http://172.16.3.159:420' # Example ip
+API_KEY = 'get your own api key and put it here'
+```
+
+## Prepare socket for API calls
+Set the Formbar URL and API key with this. This will attempt to connect to Formbar and authenticate with the API key provided.
+```py
+sio = socketio.Client()
+```
+
+## Connect to the Formbar
+To detect when you're connected, listen to the 'connect' event. From here, you can begin emitting and listening to various events.
+```py
+@sio.event
+def connect():
+    print('Connected to Formbar')
+    sio.emit('getActiveClass')
+
+@sio.on('setClass')
+def on_set_class(new_class_id):
+    print(f'The user is currently in the class with id {new_class_id}')
+
+sio.connect(FORMBAR_URL, headers={'api': API_KEY})
+sio.wait()
+```
+From here, usage in Python is very much the same as NodeJS. Just remember to send True/False values as numbers and to use tuples as shown at the beginning when sending multiple arguments to Formbar.
 
 # Socket Documentation
 
