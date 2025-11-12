@@ -1,38 +1,3 @@
-# Usage in Python
-
-## Install requests module
-```py
-pip install requests
-```
-
-## Set up constants
-```py
-FBJS_URL = 'http://172.16.3.100:420/api'
-API_KEY = 'get your own api key and put it here'
-```
-
-You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/profile`.
-## Prepare header for API calls
-```py
-headers = {
-    'API': API_KEY,
-    'Content-Type': 'application/json'
-}
-```
-
-## Make the GET request
-```py
-import requests
-
-try:
-    response = requests.get(f'{FBJS_URL}/me', headers=headers)
-    response.raise_for_status()
-    data = response.json()
-    print(data)
-except requests.exceptions.RequestException as err:
-    print('Connection closed due to errors:', err)
-```
-
 # Usage in NodeJS
 ## Set up constants
 Set the address for the FormbarJS instance you wish to connect to, and your API Key...
@@ -67,6 +32,41 @@ fetch(`${FBJS_URL}/me`, reqOptions)
       // If there's a problem, handle it...
       if (err) console.log('connection closed due to errors', err);
    });
+```
+
+# Usage in Python
+
+## Install requests module
+```py
+pip install requests
+```
+
+## Set up constants
+```py
+FBJS_URL = 'http://172.16.3.100:420/api'
+API_KEY = 'get your own api key and put it here'
+```
+
+You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/profile`.
+## Prepare header for API calls
+```py
+headers = {
+    'API': API_KEY,
+    'Content-Type': 'application/json'
+}
+```
+
+## Make the GET request
+```py
+import requests
+
+try:
+    response = requests.get(f'{FBJS_URL}/me', headers=headers)
+    response.raise_for_status()
+    data = response.json()
+    print(data)
+except requests.exceptions.RequestException as err:
+    print('Connection closed due to errors:', err)
 ```
 
 # Overview
