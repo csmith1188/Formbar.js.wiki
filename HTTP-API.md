@@ -2,7 +2,7 @@
 ## Set up constants
 Set the address for the FormbarJS instance you wish to connect to, and your API Key...
 ```JS
-const FBJS_URL = 'http://172.16.3.100:420/api';
+const FBJS_URL = 'http://172.16.3.100:420/api'; // Example ip
 const API_KEY = 'get ur own api key and put it here';
 ```
 You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/profile`.
@@ -43,7 +43,7 @@ pip install requests
 
 ## Set up constants
 ```py
-FBJS_URL = 'http://172.16.3.100:420/api'
+FBJS_URL = 'http://172.16.3.100:420/api' // Example ip
 API_KEY = 'get your own api key and put it here'
 ```
 
