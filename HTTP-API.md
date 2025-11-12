@@ -247,10 +247,12 @@ async function makeApiRequest(url, options) {
 
 // Usage
 try {
-    const userData = await makeApiRequest('https://formbar.example.com/api/me', {
+    makeApiRequest('https://formbar.example.com/api/me', {
         headers: { 'API': 'your-api-key-here' }
-    });
-    console.log('User data:', userData);
+    }).then(userData => {
+        console.log('User data:', userData);
+    };
+    
 } catch (error) {
     console.error('Failed to fetch user data:', error.message);
 }
