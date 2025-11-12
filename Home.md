@@ -30,12 +30,11 @@ git clone https://github.com/csmith1188/Formbar.js.git
 cd Formbar.js
 npm install
 npm run init-db
-npm run migrate
 npm start
 ```
 
 ### First-Time Setup
-1. **Configuration**: Copy `.env-template` to `.env` and configure your settings
+1. **Configuration**: Make a copy of the `.env-template`, rename it to `.env`, and configure your settings within that file
 2. **Start Server**: Run `npm start` to launch the application
 3. **Access**: Navigate to `http://localhost:420` (or your configured port)
 
