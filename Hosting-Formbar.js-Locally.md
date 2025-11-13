@@ -439,7 +439,7 @@ DEBUG=socket.io:*
 ### Common Debug Scenarios
 
 #### 1. Database Issues
-When switching to other branches, you may need to run `npm run migrate` to update the database. We do not support switching from a newer branch to an older branch. Issues may occur.
+When switching to other branches, you may need to run `npm run migrate` to update the database. We do not support switching from a newer branch to an older branch, so issues may arise in that scenario.
 ```bash
 # Check database file exists
 ls -la database/database.db
