@@ -31,7 +31,7 @@ Below are brief tutorials on how to build an application that transfers digipogs
 
 ## Socket
 ### Node.JS:
-The transfer response is sent directly as a JSON object - no JWT verification needed:
+The transfer response is sent directly as a JSON object:
 ```javascript
 socket.on("transferResponse", (response) => {
     console.log("Transfer Response:", response);
@@ -108,7 +108,7 @@ For Python, you'll need to install the `python-socketio` package:
 pip install python-socketio
 ```
 
-The transfer response is sent directly as a JSON object - no JWT verification needed:
+The transfer response is sent directly as a JSON object:
 ```python
 import socketio
 
@@ -290,7 +290,7 @@ sio.emit('transferDigipogs', {
 
 ## HTTP
 ### Node.JS:
-The HTTP API returns the response directly as JSON - no JWT verification needed:
+The HTTP API returns the response directly as JSON:
 ```javascript
 const FORMBAR_ADDRESS = 'https://formbeta.yorktechapps.com';
 
@@ -348,7 +348,7 @@ For Python, you'll need to install the `requests` package:
 pip install requests
 ```
 
-The HTTP API returns the response directly as JSON - no JWT verification needed:
+The HTTP API returns the response directly as JSON:
 ```python
 import requests
 import json
