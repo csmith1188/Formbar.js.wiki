@@ -403,9 +403,9 @@ Represents a student's help request with timing information.
 **Field Descriptions:**
 - `reason`: Description of why help is needed
 - `time`: Object containing the duration since help was requested
-  - `hours`: Hours since request
-  - `minutes`: Minutes since request  
-  - `seconds`: Seconds since request
+    - `hours`: Hours since request
+    - `minutes`: Minutes since request
+    - `seconds`: Seconds since request
 
 ### Class
 Represents a classroom session with students, polls, and configuration.
@@ -462,27 +462,25 @@ Public user information returned by user endpoints.
 | GET    | /api/class/{classId}/students                    | Manage class         | Students of class (includes guests if present).             |
 | GET    | /api/class/{classId}/polls                       | Student in class     | Current poll status and aggregated responses.               |
 | GET    | /api/class/{classId}/permissions                 | Student in class     | Class permission thresholds.                                |
-| GET    | /api/class/{classId}/active                      | Manage class         | Whether the class is currently active.                      |
-| GET    | /api/class/{classId}/banned                      | Teacher/Mod          | List of banned users in the class.                          |
+| GET    | /api/class/{classId}/active                      | Student in class     | Whether the class is currently active.                      |
 | GET    | /api/class/{classId}/help/request                | Student in class     | Create a help ticket for the requester.                     |
-| GET    | /api/class/{classId}/students/{userId}/help/delete | Control polls      | Delete a student's help ticket.                             |
-| GET    | /api/class/{classId}/students/{userId}/break/approve | Break & Help      | Approve a student's break request.                          |
-| POST   | /api/class/{classId}/students/{userId}/break/deny | Break & Help        | Deny a student's break request.                             |
+| GET    | /api/class/{classId}/students/{userId}/help/delete | Control polls     | Delete a student's help ticket.                             |
+| GET    | /api/class/{classId}/students/{userId}/break/approve | Break & Help    | Approve a student's break request.                          |
+| POST   | /api/class/{classId}/students/{userId}/break/deny | Break & Help       | Deny a student's break request.                             |
 | POST   | /api/class/{classId}/break/request               | Student in class     | Request a break in the current class.                       |
 | POST   | /api/class/{classId}/break/end                   | Student in class     | End the current user's break.                               |
 | POST   | /api/class/{classId}/start                       | Manage class         | Start the class session.                                    |
 | POST   | /api/class/{classId}/end                         | Manage class         | End the class session.                                      |
 | POST   | /api/class/{classId}/join                        | Guest                | Join the current class session.                             |
-| POST   | /api/class/{classId}/leave                       | Guest                | Leave the current class session (remain in classroom).      |
+| POST   | /api/class/{classId}/leave                       | Guest                | Leave the current class session or classroom.               |
 | POST   | /api/room/{code}/join                            | Guest                | Join a classroom by invite/code.                            |
-| POST   | /api/class/{classId}/leave                       | Guest                | Leave the classroom entirely (room leave).                  |
-| GET    | /api/room/{id}/links                             | Member of class      | Get class links.                                            |
-| POST   | /api/room/{id}/links/add                         | Teacher              | Add a class link.                                           |
-| POST   | /api/room/{id}/links/change                      | Teacher              | Update a class link.                                        |
-| POST   | /api/room/{id}/links/remove                      | Teacher              | Remove a class link.                                        |
+| GET    | /api/room/{classId}/links                        | Member of class      | Get class links.                                            |
+| POST   | /api/room/{classId}/links/add                    | Teacher              | Add a class link.                                           |
+| POST   | /api/room/{classId}/links/change                 | Teacher              | Update a class link.                                        |
+| POST   | /api/room/{classId}/links/remove                 | Teacher              | Remove a class link.                                        |
 | GET    | /api/room/tags                                   | Member of class      | Get class tags.                                             |
 | POST   | /api/room/tags                                   | Teacher              | Set class tags.                                             |
-| GET    | /api/class/{id}/banned                           | Teacher/Mod          | List of banned users in the class.                          |
+| GET    | /api/class/{classId}/banned                      | Teacher              | List of banned users in the class.                          |
 | POST   | /api/class/{classId}/polls/create                | Control polls        | Create/start a poll (legacy or object body supported).      |
 | POST   | /api/class/{classId}/polls/end                   | Control polls        | End the current poll.                                       |
 | POST   | /api/class/{classId}/polls/clear                 | Control polls        | Clear the current poll (no save).                           |
@@ -1249,70 +1247,53 @@ Class permission: `manageClass`
 
 ---
 
-## POST /api/class/{id}/leave (session)
+## POST /api/class/{id}/leave
+
+Leaves the current class session. The behavior depends on the permissions - students leave the session while maintaining classroom membership, while the `leaveRoom` permission completely removes the user from the classroom.
 
 ### Path Parameters
 
 | Parameter | Type   | Permissions | Description |
 |-----------|--------|-------------|-------------|
-| id        | Number | Logged In | Class ID. |
+| id        | Number | Guest       | Class ID. |
 
 ### Response
 
 | Parameter | Type   | Permissions | Description |
 |-----------|--------|-------------|-------------|
-| message   | String | Any         | `{ message: 'Success' }` |
+| message   | String | Any         | Success confirmation: `{ message: 'Success' }` |
 
 ### Errors
 
 | Status | Description |
 |--------|-------------|
-| 403    | Unauthorized. |
-| 500    | `{ error: string }`. |
+| 403    | Unauthorized - user doesn't have permission to leave. |
+| 500    | Server error: `{ error: string }`. |
 
 ---
 
 ## POST /api/room/{code}/join
 
-### Path Parameters
-
-| Parameter | Type   | Permissions | Description |
-|-----------|--------|-------------|-------------|
-| code      | String | Any         | Room code to join. |
-
-### Response
-
-| Parameter | Type   | Permissions | Description |
-|-----------|--------|-------------|-------------|
-| message   | String | Any         | `{ message: 'Success' }` |
-
-### Errors
-
-| Status | Description |
-|--------|-------------|
-| 500    | `{ error: string }`. |
-
----
-
-## POST /api/class/{id}/leave (room)
+Joins a classroom using an access code. This establishes the user's membership in the classroom.
 
 ### Path Parameters
 
 | Parameter | Type   | Permissions | Description |
 |-----------|--------|-------------|-------------|
-| id        | Number | Logged In | Class ID. |
+| code      | String | Guest       | Room access code to join. |
 
 ### Response
 
 | Parameter | Type   | Permissions | Description |
 |-----------|--------|-------------|-------------|
-| message   | String | Any         | `{ message: 'Success' }` |
+| message   | String | Any         | Success confirmation: `{ message: 'Success' }` |
 
 ### Errors
 
 | Status | Description |
 |--------|-------------|
-| 500    | `{ error: string }`. |
+| 404    | Room not found with the provided code. |
+| 500    | Server error: `{ error: string }`. |
 
 ---
 
