@@ -107,7 +107,6 @@ Edit the `.env` file with your preferred editor:
 ```env
 # Server Configuration
 PORT=420
-NODE_ENV=development
 
 # Database (SQLite - no additional setup required)
 # Database file will be created automatically
@@ -369,7 +368,6 @@ tests/
 ├── modules/              # Module tests
 ├── routes/               # Route tests
 ├── sockets/              # Socket tests
-└── integration/          # Integration tests
 ```
 
 ### Writing Tests
@@ -398,6 +396,8 @@ describe('Poll Creation', () => {
 ---
 
 ## Debugging
+
+This section is mainly for advanced users, but it does contain some common issues. If you're not working on Formbar or having issues, you may ignore this section.
 
 ### Logging System
 
@@ -439,6 +439,7 @@ DEBUG=socket.io:*
 ### Common Debug Scenarios
 
 #### 1. Database Issues
+When switching to other branches, you may need to run `npm run migrate` to update the database. We do not support switching from a newer branch to an older branch. Issues may occur.
 ```bash
 # Check database file exists
 ls -la database/database.db
@@ -632,10 +633,10 @@ top
 
 ## Additional Resources
 
-- **Main Documentation**: See `home_docs.md` for user guide
-- **API Documentation**: See `http_api.md` for REST API
-- **WebSocket Documentation**: See `websocket_docs.md` for real-time API
-- **Digipog Documentation**: See `digipog_docs.md` for currency system
+- **Main Documentation**: See the [Home Page](https://github.com/csmith1188/Formbar.js/wiki) for user guide
+- **API Documentation**: See the [HTTP Docs](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API) for REST API
+- **WebSocket Documentation**: See the [WebSocket Docs](https://github.com/csmith1188/Formbar.js/wiki/WebSocket-API) for real-time API
+- **Digipog Documentation**: See the [Digipog Docs](https://github.com/csmith1188/Formbar.js/wiki/Digipogs) for currency system
 - **GitHub Repository**: https://github.com/csmith1188/Formbar.js
 - **Issues**: https://github.com/csmith1188/Formbar.js/issues
 
