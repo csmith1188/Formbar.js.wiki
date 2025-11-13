@@ -191,6 +191,7 @@ Enable email functionality for password resets and notifications:
    - Generate a new app password for "Mail"
 
 #### 2. Update Environment Variables
+In order to use email verification in Formbar, the following settings in the .env file need changed.
 ```env
 EMAIL_ENABLED=true
 EMAIL_USER=your-email@gmail.com
@@ -237,6 +238,7 @@ Enable Google account login:
    - **Authorized redirect URIs**: `http://localhost:420/auth/google/callback`
 
 #### 5. Update Environment Variables
+In order to use Google OAuth, the following settings need changed in the .env file.
 ```env
 GOOGLE_OAUTH_ENABLED=true
 GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
@@ -412,29 +414,6 @@ logger.log('error', 'Database connection failed', { error: err.message });
 ```
 
 ### Debug Configuration
-
-#### Environment Variables
-```env
-NODE_ENV=development
-LOG_LEVEL=debug
-```
-
-#### Database Debugging
-```bash
-# View database in SQLite Browser
-sqlite3 database/database.db
-
-# Common SQLite commands
-.tables
-.schema users
-SELECT * FROM users LIMIT 5;
-```
-
-#### Socket Debugging
-Enable Socket.io debugging:
-```env
-DEBUG=socket.io:*
-```
 
 ### Common Debug Scenarios
 
