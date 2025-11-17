@@ -53,30 +53,6 @@ This authenticates the user and checks to see if the user is logged in. If so, i
 
 ```JS
 function isAuthenticated(req, res, next) {
-     if (req.session.user) next()
-     else res.redirect('/login')
-};
-```
-
-### Homepage
-The homepage uses our function isAuthenticated to check for the user. When that succeeds, it tries to render your index/home page (depending on what you decide to name it) and carries over the 'req.session.user' data as the 'user' variable. Where this data comes from will be covered in '/login'.
-Example code:
-```JS
-app.get('/', isAuthenticated, (req, res) => {
-     try {
-          res.render('index.ejs', {user : req.session.user})
-     }
-     catch (error) {
-          res.send(error.message)
-     }
-});
-```
-
-NOTE: In newer versions, you will be able to use a refresh token in order to get updates on the user's Formbar data. This refresh token expires every 14 days compared to the access tokens, which expire every 30 minutes. This wiki page will be updated again once this is merged into the main branch, but an example is provided below.
-
-The following isAuthenticated function checks when the access token expires and promptly retrieves a new one using the user's refresh token.
-```JS
-function isAuthenticated(req, res, next) {
     if (req.session.user) {
         const tokenData = req.session.token;
 
@@ -95,6 +71,20 @@ function isAuthenticated(req, res, next) {
         res.redirect(`/login?redirectURL=${THIS_URL}`);
     }
 }
+```
+
+### Homepage
+The homepage uses our function isAuthenticated to check for the user. When that succeeds, it tries to render your index/home page (depending on what you decide to name it) and carries over the 'req.session.user' data as the 'user' variable. Where this data comes from will be covered in '/login'.
+Example code:
+```JS
+app.get('/', isAuthenticated, (req, res) => {
+     try {
+          res.render('index.ejs', {user : req.session.user})
+     }
+     catch (error) {
+          res.send(error.message)
+     }
+});
 ```
 
 ### Login Page
@@ -120,7 +110,7 @@ const session = require('express-session')
 
 const AUTH_URL = 'http://localhost:420'
 const THIS_URL = 'http://localhost:3000/login'
-const API_KEY = 'dab43ffb0ad71caa01a8c758bddb8c1e9b9682f6a987b9c2a9040641c415cb92c62bb18a7769e8509cb823f1921463122ad9851c5ff313dc24d929892c86f86a'
+const API_KEY = 'API key here'
 
 app.use(session({
 	secret: 'ohnose!',
@@ -129,9 +119,23 @@ app.use(session({
 }))
 
 function isAuthenticated(req, res, next) {
-	console.log("Checking Auth")
-	if (req.session.user) next()
-	else res.redirect(`/login?redirectURL=${THIS_URL}`)
+    if (req.session.user) {
+        const tokenData = req.session.token;
+
+        try {
+            // Check if the token has expired
+            const currentTime = Math.floor(Date.now() / 1000);
+            if (tokenData.exp < currentTime) {
+                throw new Error('Token has expired');
+            }
+
+            next();
+        } catch (err) {
+            res.redirect(`${AUTH_URL}/oauth?refreshToken=${tokenData.refreshToken}&redirectURL=${THIS_URL}`);
+        }
+    } else {
+        res.redirect(`/login?redirectURL=${THIS_URL}`);
+    }
 }
 
 app.get('/', isAuthenticated, (req, res) => {
@@ -157,7 +161,6 @@ app.get('/', isAuthenticated, (req, res) => {
 })
 
 app.get('/login', (req, res) => {
-	console.log(req.query.token)
 	if (req.query.token) {
 		let tokenData = jwt.decode(req.query.token)
 		req.session.token = tokenData
