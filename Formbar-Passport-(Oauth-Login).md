@@ -1,182 +1,178 @@
 # Uses
-Formbar allows you to use Formbar accounts to log in to your application. This page used to describe the legacy `/oauth?redirectURL=...` token flow. The current codebase exposes OAuth-style app registration and authorization-code endpoints under `/api/v1`.
+Formbar allows third-party applications to use Formbar accounts for login.
 
-The current flow is:
+Formbar is now split into two repositories:
 
-1. Register your third-party app with Formbar.
-2. Send the user through the Formbar authorization-code endpoint with your registered client ID and redirect URI.
-3. Exchange the returned code for an access token and refresh token.
-4. Use the access token as `Authorization: Bearer <token>` when calling Formbar APIs or connecting sockets.
+- **Formbar.js**: backend/API/socket server.
+- **Formbar.ts-client**: official frontend web app.
 
-For the full generated endpoint schemas, open `/docs` on the Formbar server.
+The frontend currently supports the original third-party redirect flow at `/oauth?redirectURL=...`. The newer backend OAuth authorization-code endpoints exist under `/api/v1/oauth/...`, but the frontend does not use them for third-party app authorization yet. Because application management is not fully implemented in the frontend yet, this page documents the working frontend flow first and gives only a minimal future-flow outline for the backend endpoints.
 
-## Add to your Program
+## Configuration
 
-### Overview
-You will need to:
+Backend `.env`:
 
-* Register an app with Formbar and store its `apiKey` and `apiSecret`.
-* Choose one or more redirect URIs.
-* Create a login route in your app that starts the authorization request.
-* Create a callback route that exchanges `code` for tokens.
-* Store the resulting tokens in your app session.
-* Refresh tokens when the access token expires.
+```env
+FRONTEND_URL=http://localhost:5173
+```
 
-### Installing Packages
-To install in a Node application:
+Frontend `.env` in the `Formbar.ts-client` repo:
+
+```env
+VITE_FORMBAR_API_URL=http://localhost:420
+VITE_FORMBAR_CLIENT_URL=http://localhost:5173
+```
+
+`VITE_FORMBAR_API_URL` points the frontend at the Formbar.js backend. `VITE_FORMBAR_CLIENT_URL` is the public URL of the frontend.
+
+<details open>
+<summary>Current frontend-supported flow: legacy redirect token</summary>
+
+## Current Flow
+
+Use this for third-party apps today.
+
+1. Your app redirects the browser to the Formbar frontend:
+
+   ```text
+   {FORMBAR_CLIENT_URL}/oauth?redirectURL={YOUR_CALLBACK_URL}
+   ```
+
+2. The user logs in on Formbar.ts-client.
+3. The frontend redirects back to your callback with a `token` query parameter:
+
+   ```text
+   {YOUR_CALLBACK_URL}?token={JWT}
+   ```
+
+4. Your app stores that token in its own session and can call Formbar with:
+
+   ```http
+   Authorization: Bearer {JWT}
+   ```
+
+On the `/oauth` route, the frontend uses the legacy token when available so older apps that inspect `permissions` continue to work.
+
+## Minimal NodeJS Example
 
 ```bash
 npm i express express-session
 ```
 
-To import:
-
 ```JS
 const express = require('express');
 const session = require('express-session');
-const crypto = require('crypto');
-```
 
-### Registering an App
+const app = express();
 
-Registering an app requires an authenticated Formbar user. The response includes a plaintext `apiSecret` shown only once.
+const FORMBAR_API_URL = 'http://localhost:420';
+const FORMBAR_CLIENT_URL = 'http://localhost:5173';
+const THIS_APP_URL = 'http://localhost:3000';
 
-```JS
-const FORMBAR_URL = 'http://localhost:420';
-const ACCESS_TOKEN = '<Formbar user access token>';
-
-const appRegistration = await fetch(`${FORMBAR_URL}/api/v1/apps/register`, {
-    method: 'POST',
-    headers: {
-        Authorization: `Bearer ${ACCESS_TOKEN}`,
-        'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-        name: 'Example App',
-        description: 'Logs users in with Formbar',
-        redirectUris: ['http://localhost:3000/login/callback']
-    })
-}).then((res) => res.json());
-
-console.log(appRegistration.data);
-// { appId, apiKey, apiSecret }
-```
-
-Use `apiKey` as the OAuth `client_id` and `apiSecret` as the `client_secret`.
-
-### Authentication and Redirect URL
-
-```JS
-const FORMBAR_URL = 'http://localhost:420';
-const CLIENT_ID = '<app apiKey>';
-const CLIENT_SECRET = '<app apiSecret>';
-const REDIRECT_URI = 'http://localhost:3000/login/callback';
-```
-
-The redirect URI must be one of the URIs registered for your app.
-
-### Session Middleware
-
-```JS
 app.use(session({
     secret: process.env.SESSION_SECRET || 'replace-this-secret',
     resave: false,
     saveUninitialized: false
 }));
-```
 
-### Authentication Function
+function requireFormbarLogin(req, res, next) {
+    if (req.session.formbarToken) return next();
 
-```JS
-function isAuthenticated(req, res, next) {
-    if (req.session.tokens?.access_token) {
-        return next();
+    const callbackUrl = `${THIS_APP_URL}/login/callback`;
+    const loginUrl = new URL('/oauth', FORMBAR_CLIENT_URL);
+    loginUrl.searchParams.set('redirectURL', callbackUrl);
+    return res.redirect(loginUrl.toString());
+}
+
+app.get('/', requireFormbarLogin, async (req, res, next) => {
+    try {
+        const me = await fetch(`${FORMBAR_API_URL}/api/v1/user/me`, {
+            headers: {
+                Authorization: `Bearer ${req.session.formbarToken}`
+            }
+        }).then((response) => response.json());
+
+        res.json(me.data);
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.get('/login/callback', (req, res) => {
+    if (!req.query.token) {
+        return res.status(400).send('Missing Formbar token');
     }
 
-    res.redirect('/login');
+    req.session.formbarToken = req.query.token;
+    res.redirect('/');
+});
+
+app.listen(3000);
+```
+
+## Guest Login
+
+If the user chooses guest login during the current flow, Formbar.ts-client also redirects back with a `token`. Guest tokens are short-lived access tokens and do not have a refresh token.
+
+## Notes
+
+- Always validate or use the returned token server-side. The simplest validation is to call `/api/v1/user/me` with the bearer token.
+- For a socket connection, pass the returned token in the `authorization` connection header.
+- Do not put sensitive app state only in the `redirectURL`; keep your own server-side session state if needed.
+
+</details>
+
+<details>
+<summary>Future backend OAuth flow: authorization code endpoints</summary>
+
+## Future Flow
+
+The backend has OAuth-style authorization-code endpoints:
+
+- `GET /api/v1/oauth/authorize`
+- `POST /api/v1/oauth/token`
+- `POST /api/v1/oauth/revoke`
+
+The normal frontend app does not yet use these endpoints for third-party application authorization, so third-party integrations should continue using the current `/oauth?redirectURL=...` frontend flow above.
+
+When the frontend flow is completed in a future version, the expected shape is:
+
+1. Your app sends the user to a Formbar frontend authorization page.
+2. The user logs in on Formbar.ts-client if needed.
+3. The frontend/server redirects back to your app with `code` and `state`.
+4. Your backend exchanges the code with `/api/v1/oauth/token`.
+5. Your backend stores the returned access and refresh tokens in your own session.
+
+Minimal callback exchange shape:
+
+```JS
+async function exchangeCodeForTokens({ code, stateFromCallback, stateFromSession }) {
+    if (stateFromCallback !== stateFromSession) {
+        throw new Error('Invalid OAuth state');
+    }
+
+    const response = await fetch('http://localhost:420/api/v1/oauth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            grant_type: 'authorization_code',
+            code,
+            redirect_uri: 'http://localhost:3000/login/callback',
+            client_id: process.env.FORMBAR_CLIENT_ID,
+            client_secret: process.env.FORMBAR_CLIENT_SECRET
+        })
+    });
+
+    const result = await response.json();
+    return result.data;
 }
 ```
 
-## OAuth Flow
-
-### Start Login
-
-The current `/api/v1/oauth/authorize` endpoint requires the user to already be authenticated to Formbar through a bearer token/API context. If your app is using direct email/password login first, obtain a user access token from `/api/v1/auth/login`, then pass that token in the authorization request.
-
-```JS
-app.get('/login', async (req, res, next) => {
-    try {
-        const state = crypto.randomBytes(16).toString('hex');
-        req.session.oauthState = state;
-
-        // In a browser app, collect these credentials in your own login form
-        // or replace this with an access token you already have for the user.
-        const login = await fetch(`${FORMBAR_URL}/api/v1/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                email: req.query.email,
-                password: req.query.password
-            })
-        }).then((response) => response.json());
-
-        const userAccessToken = login.data.accessToken;
-        const params = new URLSearchParams({
-            response_type: 'code',
-            client_id: CLIENT_ID,
-            redirect_uri: REDIRECT_URI,
-            scope: 'profile',
-            state
-        });
-
-        const authorize = await fetch(`${FORMBAR_URL}/api/v1/oauth/authorize?${params}`, {
-            headers: { Authorization: `Bearer ${userAccessToken}` },
-            redirect: 'manual'
-        });
-
-        res.redirect(authorize.headers.get('location'));
-    } catch (error) {
-        next(error);
-    }
-});
-```
-
-### Callback Route
-
-```JS
-app.get('/login/callback', async (req, res, next) => {
-    try {
-        if (req.query.state !== req.session.oauthState) {
-            return res.status(400).send('Invalid OAuth state');
-        }
-
-        const tokenResponse = await fetch(`${FORMBAR_URL}/api/v1/oauth/token`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                grant_type: 'authorization_code',
-                code: req.query.code,
-                redirect_uri: REDIRECT_URI,
-                client_id: CLIENT_ID,
-                client_secret: CLIENT_SECRET
-            })
-        }).then((response) => response.json());
-
-        req.session.tokens = tokenResponse.data;
-        res.redirect('/');
-    } catch (error) {
-        next(error);
-    }
-});
-```
-
-### Refreshing Tokens
-
-Access tokens currently expire after 15 minutes. Refresh tokens are rotated.
+Refreshing tokens:
 
 ```JS
 async function refreshTokens(refreshToken) {
-    const response = await fetch(`${FORMBAR_URL}/api/v1/oauth/token`, {
+    const response = await fetch('http://localhost:420/api/v1/oauth/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -190,126 +186,24 @@ async function refreshTokens(refreshToken) {
 }
 ```
 
-### Revoking Tokens
+Revoking a refresh token:
 
 ```JS
-await fetch(`${FORMBAR_URL}/api/v1/oauth/revoke`, {
+await fetch('http://localhost:420/api/v1/oauth/revoke', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-        token: req.session.tokens.refresh_token
+        token: refreshToken,
+        token_type_hint: 'refresh_token'
     })
 });
 ```
 
-## Example NodeJS Application
+These backend endpoints remain documented in the [HTTP API](HTTP-API) page and in Swagger at `/docs`.
 
-```JS
-const express = require('express');
-const session = require('express-session');
-const crypto = require('crypto');
+</details>
 
-const app = express();
-const FORMBAR_URL = 'http://localhost:420';
-const CLIENT_ID = process.env.FORMBAR_CLIENT_ID;
-const CLIENT_SECRET = process.env.FORMBAR_CLIENT_SECRET;
-const REDIRECT_URI = 'http://localhost:3000/login/callback';
-
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
-app.use(session({
-    secret: process.env.SESSION_SECRET || 'replace-this-secret',
-    resave: false,
-    saveUninitialized: false
-}));
-
-function isAuthenticated(req, res, next) {
-    if (req.session.tokens?.access_token) return next();
-    res.redirect('/login-form');
-}
-
-app.get('/', isAuthenticated, async (req, res) => {
-    const me = await fetch(`${FORMBAR_URL}/api/v1/user/me`, {
-        headers: {
-            Authorization: `Bearer ${req.session.tokens.access_token}`
-        }
-    }).then((response) => response.json());
-
-    res.json(me.data);
-});
-
-app.get('/login-form', (req, res) => {
-    res.send(`
-        <form method="post" action="/login">
-            <input name="email" type="email" placeholder="Formbar email" />
-            <input name="password" type="password" placeholder="Password" />
-            <button type="submit">Login with Formbar</button>
-        </form>
-    `);
-});
-
-app.post('/login', async (req, res, next) => {
-    try {
-        const state = crypto.randomBytes(16).toString('hex');
-        req.session.oauthState = state;
-
-        const login = await fetch(`${FORMBAR_URL}/api/v1/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                email: req.body.email,
-                password: req.body.password
-            })
-        }).then((response) => response.json());
-
-        const params = new URLSearchParams({
-            response_type: 'code',
-            client_id: CLIENT_ID,
-            redirect_uri: REDIRECT_URI,
-            scope: 'profile',
-            state
-        });
-
-        const authorize = await fetch(`${FORMBAR_URL}/api/v1/oauth/authorize?${params}`, {
-            headers: { Authorization: `Bearer ${login.data.accessToken}` },
-            redirect: 'manual'
-        });
-
-        res.redirect(authorize.headers.get('location'));
-    } catch (error) {
-        next(error);
-    }
-});
-
-app.get('/login/callback', async (req, res, next) => {
-    try {
-        if (req.query.state !== req.session.oauthState) {
-            return res.status(400).send('Invalid OAuth state');
-        }
-
-        const tokenResponse = await fetch(`${FORMBAR_URL}/api/v1/oauth/token`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                grant_type: 'authorization_code',
-                code: req.query.code,
-                redirect_uri: REDIRECT_URI,
-                client_id: CLIENT_ID,
-                client_secret: CLIENT_SECRET
-            })
-        }).then((response) => response.json());
-
-        req.session.tokens = tokenResponse.data;
-        res.redirect('/');
-    } catch (error) {
-        next(error);
-    }
-});
-
-app.listen(3000);
-```
-
-## Verifying Formbar Tokens
+## Verifying Tokens
 
 Formbar signs JWTs with RS256. Public certificate data is available from:
 
@@ -317,4 +211,9 @@ Formbar signs JWTs with RS256. Public certificate data is available from:
 GET /api/v1/certs
 ```
 
-For most integrations, you can also call `/api/v1/user/me` with the bearer token and let Formbar validate the token for you.
+Most integrations can simply call:
+
+```text
+GET /api/v1/user/me
+Authorization: Bearer <token>
+```

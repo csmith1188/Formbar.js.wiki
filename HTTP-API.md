@@ -85,6 +85,8 @@ except requests.exceptions.RequestException as err:
 
 Formbar.js exposes a versioned REST API at `/api/v1`. The old non-versioned `/api` routes are still routed to the v1 handlers for backwards compatibility, but they send deprecation headers and should not be used for new integrations.
 
+The official frontend is now a separate repository, `Formbar.ts-client`. Configure that frontend with `VITE_FORMBAR_API_URL` pointing at the Formbar.js backend. The backend's HTTP docs and Swagger UI are still served by Formbar.js.
+
 Full HTTP endpoint documentation is available from the running server:
 
 - `/docs` - Swagger UI
@@ -467,6 +469,8 @@ console.log(pool.data.poolId);
 ```
 
 ## Register an app for OAuth
+
+Application endpoints exist in the backend and are listed in Swagger, but the frontend application-management UI is not fully implemented yet. Treat this as a backend/API example rather than a complete frontend workflow.
 
 ```javascript
 const app = await fetch(`${baseUrl}/apps/register`, {

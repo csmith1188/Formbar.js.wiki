@@ -19,12 +19,16 @@ Formbar.js is a comprehensive classroom management and polling system that provi
 ## Getting Started
 
 ### System Requirements
-- Node.js 18 or higher recommended
+- Node.js 18 or higher recommended for the backend
+- Node.js 20.19 or higher recommended for the official TypeScript frontend
 - Modern web browser
 - Internet connection for real-time features
 
 ### Quick Installation
-In your terminal, copy this code:
+Formbar is now split into two repositories. The backend API/socket server lives in `Formbar.js`; the official frontend lives in `Formbar.ts-client`.
+
+Backend:
+
 ```bash
 git clone https://github.com/csmith1188/Formbar.js.git
 cd Formbar.js
@@ -34,10 +38,24 @@ npm run migrate
 npm start
 ```
 
+Frontend:
+
+```bash
+git clone https://github.com/csmith1188/Formbar.ts-client.git
+cd Formbar.ts-client
+npm install
+cp .env-template .env
+npm run dev
+```
+
+Set `VITE_FORMBAR_API_URL` in the frontend `.env` to the backend URL, for example `http://localhost:420`.
+
 ### First-Time Setup
-1. **Configuration**: Make a copy of the `.env-template`, rename it to `.env`, and configure your settings within that file
-2. **Start Server**: Run `npm start` to launch the application
-3. **Access**: Navigate to `http://localhost:420` (or your configured port)
+1. **Backend configuration**: Make a copy of the backend `.env-template`, rename it to `.env`, and configure server settings.
+2. **Frontend configuration**: Make a copy of the frontend `.env-template`, rename it to `.env`, and set `VITE_FORMBAR_API_URL` to the backend address.
+3. **Start Backend**: Run `npm start` in `Formbar.js`.
+4. **Start Frontend**: Run `npm run dev` in `Formbar.ts-client`.
+5. **Access**: Navigate to the frontend dev URL, usually `http://localhost:5173`.
 
 ---
 
@@ -320,11 +338,12 @@ npm run format
 ```
 
 ### Configuration
-1. **Environment Variables**: Configure `.env` file
-2. **Database Settings**: SQLite database configuration
-3. **Email Settings**: Configure SMTP for notifications
-4. **OIDC Settings**: Set up Google and/or Microsoft login providers (optional)
-5. **IP Management**: Configure whitelist/blacklist
+1. **Backend Environment Variables**: Configure the backend `.env` file in `Formbar.js`.
+2. **Frontend Environment Variables**: Configure the frontend `.env` file in `Formbar.ts-client`.
+3. **Database Settings**: SQLite database configuration is handled by the backend.
+4. **Email Settings**: Configure SMTP for notifications in the backend.
+5. **OIDC Settings**: Set up Google and/or Microsoft login providers in the backend (optional).
+6. **IP Management**: Configure whitelist/blacklist in the backend.
 
 ### Production Deployment
 - **Port Configuration**: Set PORT environment variable
@@ -350,6 +369,9 @@ Real-time communication through WebSocket connections:
 - **Live Updates**: Real-time poll results and classroom updates
 - **Event Handling**: Comprehensive event system for all features
 - **Permission-based**: Secure access based on roles and scopes
+
+### Frontend Client
+The official frontend is maintained separately in `Formbar.ts-client`. It is a Vite/React/TypeScript app that talks to the backend with `VITE_FORMBAR_API_URL` and connects to Socket.IO with bearer tokens.
 
 ### Documentation Files
 - **WebSocket API**: See the [WebSocket API](WebSocket-API) page for socket events and examples

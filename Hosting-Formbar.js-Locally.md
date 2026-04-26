@@ -1,6 +1,11 @@
 # Formbar.js Developer Setup Guide
 
-This comprehensive guide will help you set up Formbar.js for development, testing, and contribution. Follow these instructions to run Formbar.js on your local machine.
+This comprehensive guide will help you set up Formbar for development, testing, and contribution. Formbar is now split into two repositories:
+
+- **Formbar.js**: backend API, Socket.IO server, database, migrations, and Swagger docs.
+- **Formbar.ts-client**: official frontend web app.
+
+Follow these instructions to run both pieces on your local machine.
 
 ## Table of Contents
 1. [Quick Start](#quick-start)
@@ -17,7 +22,7 @@ This comprehensive guide will help you set up Formbar.js for development, testin
 
 ## Quick Start
 
-For a quick development setup, access the terminal and copy the following code:
+For a quick backend development setup, access the terminal and copy the following code:
 
 ```bash
 git clone https://github.com/csmith1188/Formbar.js.git
@@ -29,14 +34,24 @@ npm run migrate
 npm run dev
 ```
 
-Visit `http://localhost:420` to access your local Formbar.js instance.
+Then start the frontend:
+
+```bash
+git clone https://github.com/csmith1188/Formbar.ts-client.git
+cd Formbar.ts-client
+npm install
+cp .env-template .env
+npm run dev
+```
+
+Visit the frontend dev server, usually `http://localhost:5173`. The backend API remains available at `http://localhost:420`, with Swagger docs at `http://localhost:420/docs`.
 
 ---
 
 ## Prerequisites
 
 ### Required Software
-- **[Node.js](https://nodejs.org/)** (Version 18.x or higher recommended)
+- **[Node.js](https://nodejs.org/)** (Version 18.x or higher recommended for the backend; 20.19+ recommended for the frontend)
 - **[npm](https://www.npmjs.com/get-npm)** (Usually comes with Node.js)
 - **[Git](https://git-scm.com/)** (To clone the repository)
 
@@ -107,6 +122,7 @@ Edit the `.env` file with your preferred editor:
 ```env
 # Server Configuration
 PORT=420
+FRONTEND_URL=http://localhost:5173
 
 # Database (SQLite - no additional setup required)
 # Database file will be created automatically
@@ -159,7 +175,7 @@ Apply any pending database migrations:
 npm run migrate
 ```
 
-### 6. Start the Application
+### 6. Start the Backend
 
 #### Development Mode (Recommended)
 ```bash
@@ -177,12 +193,38 @@ npm start
 node app.js
 ```
 
-### 7. Verify Installation
+### 7. Set Up the Frontend
 
-1. Open your browser and navigate to `http://localhost:420`
+Clone and install the official client:
+
+```bash
+git clone https://github.com/csmith1188/Formbar.ts-client.git
+cd Formbar.ts-client
+npm install
+cp .env-template .env
+```
+
+Configure the frontend `.env`:
+
+```env
+VITE_FORMBAR_API_URL=http://localhost:420
+VITE_FORMBAR_CLIENT_URL=http://localhost:5173
+VITE_ENCRYPTION_KEY=replace-this-for-shared-dev-environments
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+### 8. Verify Installation
+
+1. Open your browser and navigate to the frontend dev URL, usually `http://localhost:5173`
 2. You should see the Formbar.js login page
 3. Create a test account to verify functionality
-4. Check the console for any error messages
+4. Open `http://localhost:420/docs` to verify the backend Swagger docs
+5. Check the backend and frontend consoles for any error messages
 
 ---
 
@@ -288,6 +330,8 @@ Use the Manager panel to manage IP lists after setup.
 
 ### Project Structure
 
+Backend:
+
 ```
 Formbar.js/
 ├── app.js                 # Main application entry point
@@ -304,7 +348,22 @@ Formbar.js/
 └── */tests/               # Jest test files near each module area
 ```
 
+Frontend:
+
+```
+Formbar.ts-client/
+├── src/api/               # Frontend API wrappers for /api/v1
+├── src/pages/             # React route pages
+├── src/components/        # Shared React components
+├── src/utils/socket.ts    # Socket.IO client connection/auth
+├── public/                # Static assets
+├── vite.config.ts         # Vite config
+└── package.json           # Frontend scripts and dependencies
+```
+
 ### Development Scripts
+
+Backend:
 
 ```bash
 # Development with auto-restart
@@ -327,6 +386,22 @@ npm run init-db
 
 # Run migrations
 npm run migrate
+```
+
+Frontend:
+
+```bash
+# Development with Vite
+npm run dev
+
+# Build frontend
+npm run build
+
+# Preview built frontend
+npm run preview
+
+# Lint frontend
+npm run lint
 ```
 
 ### Code Organization
