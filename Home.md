@@ -19,7 +19,7 @@ Formbar.js is a comprehensive classroom management and polling system that provi
 ## Getting Started
 
 ### System Requirements
-- Node.js 14 or higher
+- Node.js 18 or higher recommended
 - Modern web browser
 - Internet connection for real-time features
 
@@ -30,6 +30,7 @@ git clone https://github.com/csmith1188/Formbar.js.git
 cd Formbar.js
 npm install
 npm run init-db
+npm run migrate
 npm start
 ```
 
@@ -55,9 +56,12 @@ npm start
 3. If you forget your password, use the "Forgot password" feature
 
 ### Account Types
-- **Students**: Can join classes, participate in polls, earn digipogs
-- **Teachers**: Can create classes, manage polls, award digipogs, control classroom
-- **Managers**: Full system access including user management and IP controls
+- **Students**: Can join classes, participate in polls, request help/breaks, earn digipogs, manage pools, and transfer digipogs
+- **Mods**: Can manage many classroom workflows such as polls, help tickets, breaks, tags, links, and poll sharing
+- **Teachers**: Can create classes, manage sessions/students, award digipogs, control timers, and manage classroom settings
+- **Managers**: Full system access including user management, logs, IP controls, and global administration
+
+Internally, modern Formbar uses roles and scopes. Numeric permission levels are still returned for compatibility, but class access is now role-based.
 
 ---
 
@@ -99,10 +103,10 @@ The Virtual Bar is a real-time visual representation of poll results:
 
 ### Timer System
 Teachers can set server-side timers with sound notifications:
-- **Start Timer**: Set duration in minutes and seconds
+- **Start Timer**: Set a duration through the UI or `/api/v1/class/{id}/timer/start`
 - **Sound Alerts**: Optional audio notification when timer expires
-- **Visual Display**: Shows countdown to all class members
-- **Control**: Start, stop, and reset timers as needed
+- **Visual Display**: Timer state is included in live class updates
+- **Control**: Start, pause, resume, end, and clear timers
 
 ---
 
@@ -162,11 +166,12 @@ Quick poll creation with presets:
 ### Student Management
 
 #### User Permissions
-Change student permissions via dropdown:
-- **Teacher**: Full classroom control
-- **Student**: Standard student access
-- **Guest**: Limited access
-- **Bot**: Automated system access
+Change student access through class roles:
+- **Teacher-like roles**: Session, timer, student, and settings control
+- **Mod-like roles**: Poll, help, break, tag, link, and sharing control
+- **Student-like roles**: Standard poll/help/break participation
+- **Guest**: Limited access until enrolled or promoted
+- **Banned/Blocked**: Prevents class access
 
 #### Tags System
 Organize students with custom tags:
@@ -318,7 +323,7 @@ npm run format
 1. **Environment Variables**: Configure `.env` file
 2. **Database Settings**: SQLite database configuration
 3. **Email Settings**: Configure SMTP for notifications
-4. **OAuth Settings**: Set up Google OAuth (optional)
+4. **OIDC Settings**: Set up Google and/or Microsoft login providers (optional)
 5. **IP Management**: Configure whitelist/blacklist
 
 ### Production Deployment
@@ -333,21 +338,23 @@ npm run format
 
 ### REST API
 Formbar.js provides a comprehensive REST API for external integrations:
-- **User Management**: Create, update, and manage users
-- **Class Operations**: Join, leave, and manage classes
-- **Poll Management**: Create, update, and respond to polls
-- **Digipog Operations**: Transfer and award digipogs
+- **Versioned API**: New routes live under `/api/v1`
+- **Swagger Docs**: Open `/docs` on a running server for generated endpoint docs
+- **User Management**: Create, update, and manage users, roles, scopes, API keys, PINs, and notifications
+- **Class Operations**: Join, leave, and manage classes, roles, links, tags, timers, help, and breaks
+- **Poll Management**: Create, update, respond to, and read polls
+- **Digipog Operations**: Transfer and award digipogs, plus pool management
 
 ### WebSocket API
 Real-time communication through WebSocket connections:
 - **Live Updates**: Real-time poll results and classroom updates
 - **Event Handling**: Comprehensive event system for all features
-- **Permission-based**: Secure access based on user permissions
+- **Permission-based**: Secure access based on roles and scopes
 
 ### Documentation Files
-- **WebSocket API**: See `websocket_docs.md` for complete socket documentation
-- **HTTP API**: See `http_api.md` for REST API documentation
-- **Digipog System**: See `digipog_docs.md` for currency system details
+- **WebSocket API**: See the [WebSocket API](WebSocket-API) page for socket events and examples
+- **HTTP API**: See the [HTTP API](HTTP-API) page for REST examples and `/docs` for generated endpoint details
+- **Digipog System**: See the [Digipogs](Digipogs) page for currency system details
 
 ---
 

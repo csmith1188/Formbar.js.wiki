@@ -22,7 +22,7 @@ Digipog pools allow users to create shared pools of digipogs that can be distrib
 - Users can create up to 5 pools
 - Pool owners can add/remove members
 - Pool funds can be distributed equally among all members
-- Pools can receive transfers directly (set `pool: true` in transfer data)
+- Pools can receive transfers directly by sending a typed recipient such as `{ id: 123, type: "pool" }`, or by using the legacy `pool` field with the pool ID
 - The Formbar Developer Pool (ID 0) automatically receives the 10% tax from all transfers
 
 # Digipog Implementation Tutorials
@@ -181,112 +181,159 @@ sio.wait()
 ```
 
 ## Pool Management
+Pool management used to be available through socket events. In the current codebase, pool create/add/remove/payout/delete operations are HTTP endpoints under `/api/v1/pools/...`. Use sockets for live class/poll workflows and use HTTP for pool management.
+
 The following code snippets are examples. When used, the snippets should be reprogrammed for other purposes.
+
 ### Creating a Pool
 ```javascript
 // Javascript
-socket.emit('poolCreate', {
-    name: 'Study Group Pool',
-    description: 'Pool for our study group'
+await fetch(`${FORMBAR_ADDRESS}/api/v1/pools/create`, {
+    method: 'POST',
+    headers: {
+        API: API_KEY,
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        name: 'Study Group Pool',
+        description: 'Pool for our study group'
+    })
 });
 ```
 
 ```python
 # Python
-sio.emit('poolCreate', {
-    'name': 'Study Group Pool',
-    'description': 'Pool for our study group'
-})
+requests.post(
+    f'{FORMBAR_ADDRESS}/api/v1/pools/create',
+    headers={'API': API_KEY, 'Content-Type': 'application/json'},
+    json={
+        'name': 'Study Group Pool',
+        'description': 'Pool for our study group'
+    }
+)
 ```
 
 ### Adding Members to a Pool
 ```javascript
 // Javascript
-socket.emit('poolAddMember', {
-    poolId: 123,
-    userId: 456
+await fetch(`${FORMBAR_ADDRESS}/api/v1/pools/123/add-member`, {
+    method: 'POST',
+    headers: {
+        API: API_KEY,
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ userId: 456 })
 });
 ```
 
 ```python
 # Python
-sio.emit('poolAddMember', {
-    'poolId': 123,
-    'userId': 456
-})
+requests.post(
+    f'{FORMBAR_ADDRESS}/api/v1/pools/123/add-member',
+    headers={'API': API_KEY, 'Content-Type': 'application/json'},
+    json={'userId': 456}
+)
 ```
 
 ### Removing Members from a Pool
 ```javascript
 // Javascript
-socket.emit('poolRemoveMember', {
-    poolId: 123,
-    userId: 456
+await fetch(`${FORMBAR_ADDRESS}/api/v1/pools/123/remove-member`, {
+    method: 'POST',
+    headers: {
+        API: API_KEY,
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ userId: 456 })
 });
 ```
 
 ```python
 # Python
-sio.emit('poolRemoveMember', {
-    'poolId': 123,
-    'userId': 456
-})
+requests.post(
+    f'{FORMBAR_ADDRESS}/api/v1/pools/123/remove-member',
+    headers={'API': API_KEY, 'Content-Type': 'application/json'},
+    json={'userId': 456}
+)
 ```
 
 ### Distributing Pool Funds
 ```javascript
 // Javascript
-socket.emit('poolPayout', {
-    poolId: 123
+await fetch(`${FORMBAR_ADDRESS}/api/v1/pools/123/payout`, {
+    method: 'POST',
+    headers: {
+        API: API_KEY,
+        'Content-Type': 'application/json'
+    }
 });
 ```
 
 ```python
 # Python
-sio.emit('poolPayout', {
-    'poolId': 123
-})
+requests.post(
+    f'{FORMBAR_ADDRESS}/api/v1/pools/123/payout',
+    headers={'API': API_KEY, 'Content-Type': 'application/json'}
+)
 ```
 
 ### Deleting a Pool
 ```javascript
 // Javascript
-socket.emit('poolDelete', {
-    poolId: 123
+await fetch(`${FORMBAR_ADDRESS}/api/v1/pools/123`, {
+    method: 'DELETE',
+    headers: {
+        API: API_KEY,
+        'Content-Type': 'application/json'
+    }
 });
 ```
 
 ```python
 # Python
-sio.emit('poolDelete', {
-    'poolId': 123
-})
+requests.delete(
+    f'{FORMBAR_ADDRESS}/api/v1/pools/123',
+    headers={'API': API_KEY, 'Content-Type': 'application/json'}
+)
 ```
 
 ### Transferring to a Pool
 ```javascript
 // Javascript
 socket.emit('transferDigipogs', {
-    from: 1,
-    to: 123,  // Pool ID
+    from: { id: 1, type: 'user' },
+    to: { id: 123, type: 'pool' },
     amount: 50,
     reason: 'Contribution to study group',
-    pin: 1234,
-    pool: true  // Important: set this to true for pool transfers
+    pin: 1234
 });
 ```
 
 ```python
 # Python
 sio.emit('transferDigipogs', {
-    'from': 1,
-    'to': 123,  # Pool ID
+    'from': {'id': 1, 'type': 'user'},
+    'to': {'id': 123, 'type': 'pool'},
     'amount': 50,
     'reason': 'Contribution to study group',
-    'pin': 1234,
-    'pool': True  # Important: set this to True for pool transfers
+    'pin': 1234
 })
 ```
+
+Legacy transfer-to-pool shape:
+
+```javascript
+socket.emit('transferDigipogs', {
+    from: 1,
+    to: 123,
+    amount: 50,
+    reason: 'Contribution to study group',
+    pin: 1234,
+    pool: 123
+});
+```
+
+The old socket pool events (`poolCreate`, `poolDelete`, `poolAddMember`, `poolRemoveMember`, and `poolPayout`) are no longer registered.
 
 ## HTTP
 ### Node.JS:
@@ -305,7 +352,7 @@ const payload = {
 ```
 Make the request
 ```javascript
-fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
+fetch(`${FORMBAR_ADDRESS}/api/v1/digipogs/transfer`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -313,7 +360,7 @@ fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
     return transferResult.json();
 }).then((responseData) => {
     console.log("Transfer Response:", responseData);
-    // responseData will be: { success: true/false, message: "..." }
+    // responseData will be: { success: true, data: { success: true, message: "..." } }
 });
 ```
 Complete code
@@ -330,7 +377,7 @@ const payload = {
 };
 
 // Make the transfer request
-fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
+fetch(`${FORMBAR_ADDRESS}/api/v1/digipogs/transfer`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -338,7 +385,7 @@ fetch(`${FORMBAR_ADDRESS}/api/digipogs/transfer`, {
     return transferResult.json();
 }).then((responseData) => {
     console.log("Transfer Response:", responseData);
-    // responseData will be: { success: true/false, message: "..." }
+    // responseData will be: { success: true, data: { success: true, message: "..." } }
 });
 ```
 
@@ -368,14 +415,14 @@ payload = {
 Make the request:
 ```python
 response = requests.post(
-    f'{FORMBAR_ADDRESS}/api/digipogs/transfer',
+    f'{FORMBAR_ADDRESS}/api/v1/digipogs/transfer',
     headers={'Content-Type': 'application/json'},
     data=json.dumps(payload)
 )
 
 response_data = response.json()
 print("Transfer Response:", response_data)
-# response_data will be: { "success": true/false, "message": "..." }
+# response_data will be: { "success": true, "data": { "success": true, "message": "..." } }
 ```
 
 Complete code:
@@ -396,13 +443,13 @@ payload = {
 
 # Make the transfer request
 response = requests.post(
-    f'{FORMBAR_ADDRESS}/api/digipogs/transfer',
+    f'{FORMBAR_ADDRESS}/api/v1/digipogs/transfer',
     headers={'Content-Type': 'application/json'},
     data=json.dumps(payload)
 )
 
 response_data = response.json()
 print("Transfer Response:", response_data)
-# response_data will be: { "success": true/false, "message": "..." }
+# response_data will be: { "success": true, "data": { "success": true, "message": "..." } }
 ```
 

@@ -36,7 +36,7 @@ Visit `http://localhost:420` to access your local Formbar.js instance.
 ## Prerequisites
 
 ### Required Software
-- **[Node.js](https://nodejs.org/)** (Version 14.x or higher recommended)
+- **[Node.js](https://nodejs.org/)** (Version 18.x or higher recommended)
 - **[npm](https://www.npmjs.com/get-npm)** (Usually comes with Node.js)
 - **[Git](https://git-scm.com/)** (To clone the repository)
 
@@ -116,10 +116,19 @@ EMAIL_ENABLED=false
 EMAIL_USER=your-email@example.com
 EMAIL_PASSWORD=your-app-password
 
-# Google OAuth (Optional)
-GOOGLE_OAUTH_ENABLED=false
-GOOGLE_CLIENT_ID=your-client-id
-GOOGLE_CLIENT_SECRET=your-client-secret
+# OIDC Login Providers (Optional)
+GOOGLE_OIDC_ISSUER=https://accounts.google.com
+GOOGLE_OIDC_CLIENT_ID=your-google-client-id
+GOOGLE_OIDC_CLIENT_SECRET=your-google-client-secret
+
+MICROSOFT_OIDC_ISSUER=https://login.microsoftonline.com/common/v2.0
+MICROSOFT_OIDC_CLIENT_ID=your-microsoft-client-id
+MICROSOFT_OIDC_CLIENT_SECRET=your-microsoft-client-secret
+MICROSOFT_OIDC_TENANT_ID=
+
+# Reverse proxy / CORS
+TRUST_PROXY=1
+ENABLE_CORS=false
 
 # IP Management (Optional)
 WHITELIST_ENABLED=false
@@ -206,7 +215,11 @@ EMAIL_PORT=587
 EMAIL_SECURE=false
 ```
 
-### Google OAuth Setup
+### OIDC Login Setup
+
+Formbar supports OpenID Connect login providers. The default documented providers are Google and Microsoft; configure only the providers you want to enable.
+
+### Google OIDC Setup
 
 Enable Google account login:
 
@@ -235,15 +248,28 @@ Enable Google account login:
 3. Select "Web Application"
 4. Configure URIs:
    - **Authorized JavaScript Origins**: `http://localhost:420`
-   - **Authorized redirect URIs**: `http://localhost:420/auth/google/callback`
+   - **Authorized redirect URIs**: `http://localhost:420/api/v1/auth/oidc/google/callback`
 
 #### 5. Update Environment Variables
-In order to use Google OAuth, the following settings need changed in the .env file.
+In order to use Google login, the following settings need changed in the `.env` file.
 ```env
-GOOGLE_OAUTH_ENABLED=true
-GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_OIDC_ISSUER=https://accounts.google.com
+GOOGLE_OIDC_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_OIDC_CLIENT_SECRET=your-client-secret
 ```
+
+### Microsoft OIDC Setup
+
+To enable Microsoft login, register an application in Microsoft Entra ID and set:
+
+```env
+MICROSOFT_OIDC_ISSUER=https://login.microsoftonline.com/common/v2.0
+MICROSOFT_OIDC_CLIENT_ID=your-client-id
+MICROSOFT_OIDC_CLIENT_SECRET=your-client-secret
+MICROSOFT_OIDC_TENANT_ID=
+```
+
+Use your tenant ID if you want to restrict sign-in to one tenant.
 
 ### IP Management Setup
 
@@ -265,22 +291,17 @@ Use the Manager panel to manage IP lists after setup.
 ```
 Formbar.js/
 ├── app.js                 # Main application entry point
+├── api/v1/controllers/    # Versioned HTTP route handlers with Swagger comments
+├── services/              # Business/domain services
 ├── modules/               # Core application modules
-│   ├── class/            # Classroom management
-│   ├── user/             # User management
-│   ├── database.js       # Database operations
-│   ├── logger.js         # Logging system
-│   └── permissions.js    # Permission system
-├── routes/               # HTTP route handlers
-│   ├── api/              # REST API endpoints
-│   └── middleware/       # Route middleware
-├── sockets/              # WebSocket event handlers
+├── middleware/            # Express middleware
+├── sockets/               # Socket.IO event handlers
 │   ├── middleware/        # Socket middleware
-│   └── polls/            # Poll-related sockets
-├── views/                # EJS templates
-├── static/               # Static assets (CSS, JS, images)
+│   └── polls/             # Poll-related sockets
+├── stores/                # In-memory runtime/cache stores
+├── docs/                  # OpenAPI component schemas
 ├── database/             # Database initialization and migrations
-└── tests/                # Test files
+└── */tests/               # Jest test files near each module area
 ```
 
 ### Development Scripts
@@ -311,11 +332,11 @@ npm run migrate
 ### Code Organization
 
 #### Adding New Features
-1. **Routes**: Add HTTP endpoints in `routes/`
+1. **HTTP Controllers**: Add versioned endpoints in `api/v1/controllers/`
 2. **Sockets**: Add WebSocket events in `sockets/`
-3. **Modules**: Add business logic in `modules/`
-4. **Views**: Add templates in `views/`
-5. **Static**: Add assets in `static/`
+3. **Services**: Add business logic in `services/`
+4. **Modules**: Add shared low-level helpers in `modules/`
+5. **Stores**: Add runtime/cache state in `stores/` when persistent DB storage is not appropriate
 
 #### Database Changes
 1. Create migration files in `database/migrations/`
@@ -367,9 +388,11 @@ npm test -- --coverage
 
 ```
 tests/
-├── modules/              # Module tests
-├── routes/               # Route tests
-├── sockets/              # Socket tests
+├── api/v1/controllers/tests/ # HTTP controller tests
+├── modules/tests/            # Module tests
+├── services/tests/           # Service tests
+├── middleware/tests/         # Middleware tests
+├── sockets/tests/            # Socket tests
 ```
 
 ### Writing Tests
@@ -613,7 +636,8 @@ top
 ## Additional Resources
 
 - **Main Documentation**: See the [Home Page](https://github.com/csmith1188/Formbar.js/wiki) for user guide
-- **API Documentation**: See the [HTTP Docs](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API) for REST API
+- **Swagger Docs**: Visit `/docs` on a running server for generated REST API documentation
+- **API Documentation**: See the [HTTP Docs](https://github.com/csmith1188/Formbar.js/wiki/HTTP-API) for REST API examples
 - **WebSocket Documentation**: See the [WebSocket Docs](https://github.com/csmith1188/Formbar.js/wiki/WebSocket-API) for real-time API
 - **Digipog Documentation**: See the [Digipog Docs](https://github.com/csmith1188/Formbar.js/wiki/Digipogs) for currency system
 - **GitHub Repository**: https://github.com/csmith1188/Formbar.js

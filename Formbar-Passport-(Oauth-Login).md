@@ -1,175 +1,320 @@
 # Uses
-Formbar allows you to use Formbar accounts to log in to your application. This tutorial describes in detail how to create a Node.JS application that uses Formbar to log in. You will need to have another project ready to implement Formbar into.
+Formbar allows you to use Formbar accounts to log in to your application. This page used to describe the legacy `/oauth?redirectURL=...` token flow. The current codebase exposes OAuth-style app registration and authorization-code endpoints under `/api/v1`.
+
+The current flow is:
+
+1. Register your third-party app with Formbar.
+2. Send the user through the Formbar authorization-code endpoint with your registered client ID and redirect URI.
+3. Exchange the returned code for an access token and refresh token.
+4. Use the access token as `Authorization: Bearer <token>` when calling Formbar APIs or connecting sockets.
+
+For the full generated endpoint schemas, open `/docs` on the Formbar server.
+
 ## Add to your Program
+
 ### Overview
 You will need to:
-* Import 2 modules (JSONWebToken and express-session),
-* Assign an Auth URL (Decided by main server in Formbar.js)
-* Create a function that checks if the user is authenticated
-* Make a Homepage that uses the authentication function
-* Make a Login page that checks for a token for further user authentication
+
+* Register an app with Formbar and store its `apiKey` and `apiSecret`.
+* Choose one or more redirect URIs.
+* Create a login route in your app that starts the authorization request.
+* Create a callback route that exchanges `code` for tokens.
+* Store the resulting tokens in your app session.
+* Refresh tokens when the access token expires.
 
 ### Installing Packages
-To install to node application                     
+To install in a Node application:
+
+```bash
+npm i express express-session
 ```
-npm i jsonwebtoken
-npm i express-session
-```
-To import to javascript file  
-```
-const jwt = require('jsonwebtoken');
+
+To import:
+
+```JS
+const express = require('express');
 const session = require('express-session');
+const crypto = require('crypto');
 ```
+
+### Registering an App
+
+Registering an app requires an authenticated Formbar user. The response includes a plaintext `apiSecret` shown only once.
+
+```JS
+const FORMBAR_URL = 'http://localhost:420';
+const ACCESS_TOKEN = '<Formbar user access token>';
+
+const appRegistration = await fetch(`${FORMBAR_URL}/api/v1/apps/register`, {
+    method: 'POST',
+    headers: {
+        Authorization: `Bearer ${ACCESS_TOKEN}`,
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        name: 'Example App',
+        description: 'Logs users in with Formbar',
+        redirectUris: ['http://localhost:3000/login/callback']
+    })
+}).then((res) => res.json());
+
+console.log(appRegistration.data);
+// { appId, apiKey, apiSecret }
+```
+
+Use `apiKey` as the OAuth `client_id` and `apiSecret` as the `client_secret`.
 
 ### Authentication and Redirect URL
-The authentication URL is the address of the instance of Formbar.js you want to use for user logins. If running Formbar on your local machine, the address is likely `http://localhost:420`. The public instance of Formbar is `https://formbar.yorktechapps.com`. For testing with the latest development branch, `https://formbeta.yorktechapps.com`. The user must have an account on the instance you choose to log in.
-
-The actual endpoint for Formbar authentication is `/oauth`, but we use the base domain name here so we can use it throughout the program for other things.
 
 ```JS
-const AUTH_URL = 'http://localhost:420'; // ... or the address to the instance of fbjs you wish to connect to
+const FORMBAR_URL = 'http://localhost:420';
+const CLIENT_ID = '<app apiKey>';
+const CLIENT_SECRET = '<app apiSecret>';
+const REDIRECT_URI = 'http://localhost:3000/login/callback';
 ```
-When you send the user to the Formbar Login page, it needs to know where to send the user back to upon completion. This should be the login endpoint of your application. I left off the trailing `/` so we can easily append query parameters.
 
-```JS
-const THIS_URL = 'http://localhost:3000/login'; // ... or whatever the address to your application is
-```
+The redirect URI must be one of the URIs registered for your app.
 
 ### Session Middleware
-This creates session middleware with given options. The 'secret' option is used to sign the session ID cookie. The 'resave' option is used to force the session to be saved back to the session store, even if the session was never modified during the request. The 'saveUninitialized' option is used to force a session that is not initialized to be saved to the store.
 
 ```JS
 app.use(session({
-  secret: 'make up a secret string here but never publish it!',
-  resave: false,
-  saveUninitialized: false
-}))
+    secret: process.env.SESSION_SECRET || 'replace-this-secret',
+    resave: false,
+    saveUninitialized: false
+}));
 ```
-
-It is a good idea to use a Environment Variable or a `.env` file that is in the `.gitignore` file for your `SECRET`. This will prevent it from getting out and allowing people to hack your cookies.
 
 ### Authentication Function
-This authenticates the user and checks to see if the user is logged in. If so, it will continue the process like usual, if not, it will redirect the user to the login page. Example code:
 
 ```JS
 function isAuthenticated(req, res, next) {
-    if (req.session.user) {
-        const tokenData = req.session.token;
-
-        try {
-            // Check if the token has expired
-            const currentTime = Math.floor(Date.now() / 1000);
-            if (tokenData.exp < currentTime) {
-                throw new Error('Token has expired');
-            }
-
-            next();
-        } catch (err) {
-            res.redirect(`${AUTH_URL}/oauth?refreshToken=${tokenData.refreshToken}&redirectURL=${THIS_URL}`);
-        }
-    } else {
-        res.redirect(`/login?redirectURL=${THIS_URL}`);
+    if (req.session.tokens?.access_token) {
+        return next();
     }
+
+    res.redirect('/login');
 }
 ```
 
-### Homepage
-The homepage uses our function isAuthenticated to check for the user. When that succeeds, it tries to render your index/home page (depending on what you decide to name it) and carries over the 'req.session.user' data as the 'user' variable. Where this data comes from will be covered in '/login'.
-Example code:
+## OAuth Flow
+
+### Start Login
+
+The current `/api/v1/oauth/authorize` endpoint requires the user to already be authenticated to Formbar through a bearer token/API context. If your app is using direct email/password login first, obtain a user access token from `/api/v1/auth/login`, then pass that token in the authorization request.
+
 ```JS
-app.get('/', isAuthenticated, (req, res) => {
-     try {
-          res.render('index.ejs', {user : req.session.user})
-     }
-     catch (error) {
-          res.send(error.message)
-     }
+app.get('/login', async (req, res, next) => {
+    try {
+        const state = crypto.randomBytes(16).toString('hex');
+        req.session.oauthState = state;
+
+        // In a browser app, collect these credentials in your own login form
+        // or replace this with an access token you already have for the user.
+        const login = await fetch(`${FORMBAR_URL}/api/v1/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: req.query.email,
+                password: req.query.password
+            })
+        }).then((response) => response.json());
+
+        const userAccessToken = login.data.accessToken;
+        const params = new URLSearchParams({
+            response_type: 'code',
+            client_id: CLIENT_ID,
+            redirect_uri: REDIRECT_URI,
+            scope: 'profile',
+            state
+        });
+
+        const authorize = await fetch(`${FORMBAR_URL}/api/v1/oauth/authorize?${params}`, {
+            headers: { Authorization: `Bearer ${userAccessToken}` },
+            redirect: 'manual'
+        });
+
+        res.redirect(authorize.headers.get('location'));
+    } catch (error) {
+        next(error);
+    }
 });
 ```
 
-### Login Page
-This is what happens when the user tries to login. First, it checks if there is the query parameter of 'token'. This is used to check if there is a token present, which is carried over from the server side as said query parameter. If there is a token parameter present, then it decodes the token and stores it into a temporary variable. This is because every time the user reconnects to the server, there will be a new token generated. It then saves the entirety of the token data into a cookie, with only the displayName data being stored in another. From there, it redirects back to your homepage. If there is not a token, it redirects you to the server authentication page, with the query parameter of 'redirectURL' being given the THIS_URL variable from earlier, which should be your login page (or your page of choice). Example code:
+### Callback Route
+
 ```JS
-app.get('/login', (req, res) => {
-     if (req.query.token) {
-          let tokenData = jwt.decode(req.query.token);
-          req.session.token = tokenData;
-          req.session.user = tokenData.displayName;
-          res.redirect('/');
-     } else {
-          res.redirect(`${AUTH_URL}?redirectURL=${THIS_URL}`);
-     };
+app.get('/login/callback', async (req, res, next) => {
+    try {
+        if (req.query.state !== req.session.oauthState) {
+            return res.status(400).send('Invalid OAuth state');
+        }
+
+        const tokenResponse = await fetch(`${FORMBAR_URL}/api/v1/oauth/token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                grant_type: 'authorization_code',
+                code: req.query.code,
+                redirect_uri: REDIRECT_URI,
+                client_id: CLIENT_ID,
+                client_secret: CLIENT_SECRET
+            })
+        }).then((response) => response.json());
+
+        req.session.tokens = tokenResponse.data;
+        res.redirect('/');
+    } catch (error) {
+        next(error);
+    }
 });
 ```
-## Example nodeJS Application
+
+### Refreshing Tokens
+
+Access tokens currently expire after 15 minutes. Refresh tokens are rotated.
+
 ```JS
-const jwt = require('jsonwebtoken')
-const express = require('express')
-const app = express()
-const session = require('express-session')
+async function refreshTokens(refreshToken) {
+    const response = await fetch(`${FORMBAR_URL}/api/v1/oauth/token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            grant_type: 'refresh_token',
+            refresh_token: refreshToken
+        })
+    });
 
-const AUTH_URL = 'http://localhost:420'
-const THIS_URL = 'http://localhost:3000/login'
-const API_KEY = 'API key here'
+    const result = await response.json();
+    return result.data;
+}
+```
 
+### Revoking Tokens
+
+```JS
+await fetch(`${FORMBAR_URL}/api/v1/oauth/revoke`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+        token: req.session.tokens.refresh_token
+    })
+});
+```
+
+## Example NodeJS Application
+
+```JS
+const express = require('express');
+const session = require('express-session');
+const crypto = require('crypto');
+
+const app = express();
+const FORMBAR_URL = 'http://localhost:420';
+const CLIENT_ID = process.env.FORMBAR_CLIENT_ID;
+const CLIENT_SECRET = process.env.FORMBAR_CLIENT_SECRET;
+const REDIRECT_URI = 'http://localhost:3000/login/callback';
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 app.use(session({
-	secret: 'ohnose!',
-	resave: false,
-	saveUninitialized: false
-}))
+    secret: process.env.SESSION_SECRET || 'replace-this-secret',
+    resave: false,
+    saveUninitialized: false
+}));
 
 function isAuthenticated(req, res, next) {
-    if (req.session.user) {
-        const tokenData = req.session.token;
-
-        try {
-            // Check if the token has expired
-            const currentTime = Math.floor(Date.now() / 1000);
-            if (tokenData.exp < currentTime) {
-                throw new Error('Token has expired');
-            }
-
-            next();
-        } catch (err) {
-            res.redirect(`${AUTH_URL}/oauth?refreshToken=${tokenData.refreshToken}&redirectURL=${THIS_URL}`);
-        }
-    } else {
-        res.redirect(`/login?redirectURL=${THIS_URL}`);
-    }
+    if (req.session.tokens?.access_token) return next();
+    res.redirect('/login-form');
 }
 
-app.get('/', isAuthenticated, (req, res) => {
-	console.log("Root")
-	try {
-		fetch(`${AUTH_URL}/api/me`, {
-			method: 'GET',
-			headers: {
-				'API': API_KEY,
-				'Content-Type': 'application/json'
-			}
-		})
-			.then(response => {
-				return response.json();
-			})
-			.then(data => {
-				res.send(data);
-			})
-	}
-	catch (error) {
-		res.send(error.message)
-	}
-})
+app.get('/', isAuthenticated, async (req, res) => {
+    const me = await fetch(`${FORMBAR_URL}/api/v1/user/me`, {
+        headers: {
+            Authorization: `Bearer ${req.session.tokens.access_token}`
+        }
+    }).then((response) => response.json());
 
-app.get('/login', (req, res) => {
-	if (req.query.token) {
-		let tokenData = jwt.decode(req.query.token)
-		req.session.token = tokenData
-		req.session.user = tokenData.displayName
-		res.redirect('/')
-	} else {
-		res.redirect(`${AUTH_URL}/oauth?redirectURL=${THIS_URL}`)
-	}
-})
+    res.json(me.data);
+});
 
-app.listen(3000)
+app.get('/login-form', (req, res) => {
+    res.send(`
+        <form method="post" action="/login">
+            <input name="email" type="email" placeholder="Formbar email" />
+            <input name="password" type="password" placeholder="Password" />
+            <button type="submit">Login with Formbar</button>
+        </form>
+    `);
+});
+
+app.post('/login', async (req, res, next) => {
+    try {
+        const state = crypto.randomBytes(16).toString('hex');
+        req.session.oauthState = state;
+
+        const login = await fetch(`${FORMBAR_URL}/api/v1/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: req.body.email,
+                password: req.body.password
+            })
+        }).then((response) => response.json());
+
+        const params = new URLSearchParams({
+            response_type: 'code',
+            client_id: CLIENT_ID,
+            redirect_uri: REDIRECT_URI,
+            scope: 'profile',
+            state
+        });
+
+        const authorize = await fetch(`${FORMBAR_URL}/api/v1/oauth/authorize?${params}`, {
+            headers: { Authorization: `Bearer ${login.data.accessToken}` },
+            redirect: 'manual'
+        });
+
+        res.redirect(authorize.headers.get('location'));
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.get('/login/callback', async (req, res, next) => {
+    try {
+        if (req.query.state !== req.session.oauthState) {
+            return res.status(400).send('Invalid OAuth state');
+        }
+
+        const tokenResponse = await fetch(`${FORMBAR_URL}/api/v1/oauth/token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                grant_type: 'authorization_code',
+                code: req.query.code,
+                redirect_uri: REDIRECT_URI,
+                client_id: CLIENT_ID,
+                client_secret: CLIENT_SECRET
+            })
+        }).then((response) => response.json());
+
+        req.session.tokens = tokenResponse.data;
+        res.redirect('/');
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.listen(3000);
 ```
+
+## Verifying Formbar Tokens
+
+Formbar signs JWTs with RS256. Public certificate data is available from:
+
+```text
+GET /api/v1/certs
+```
+
+For most integrations, you can also call `/api/v1/user/me` with the bearer token and let Formbar validate the token for you.

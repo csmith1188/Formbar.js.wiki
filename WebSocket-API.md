@@ -1,7 +1,15 @@
 **Note:** Before doing this, you either need your own Formbar server running, or you need a public instance of Formbar that you can use.
 
 # Overview
-This page details how external apps can interact with Formbar through the WebSocket API. This allows many actions such as reading polls and class information live as updates come through.
+This page details how external apps can interact with Formbar through the WebSocket API. This allows apps to receive live class updates, start and answer polls, react to help/break changes, and perform classroom actions without polling HTTP endpoints.
+
+Formbar uses Socket.IO. Socket authentication is handled at connection time with one of these methods:
+
+- `api` header: a user API key.
+- `authorization` header: a bearer access token from `/api/v1/auth/login`, `/api/v1/auth/refresh`, or OAuth.
+- Existing browser session cookie: for Formbar's own web client.
+
+Legacy socket authentication events (`getActiveClass` with an API key, and `auth` with a token object) still exist for compatibility, but they emit a `deprecationWarning` and should be replaced with header-based authentication.
 
 # Usage in NodeJS
 
@@ -13,16 +21,17 @@ npm i socket.io-client
 const { io } = require('socket.io-client');
 ```
 
-## Set up Formbar URL and API key
-Set the IP address for the FormbarJS instance you wish to connect to, along with your API key
+## Set up Formbar URL and credentials
+Set the address for the Formbar.js instance you wish to connect to. Use either an API key or a bearer access token.
+
 ```JS
-const FORMBAR_URL = 'http://172.16.3.159:420/'; // Example ip
-const API_KEY = 'get ur own api key and put it here';
+const FORMBAR_URL = 'http://localhost:420'; // Example local server
+const API_KEY = 'get your own API key and put it here';
 ```
-You can get your API key by logging into the instance of FormbarJS you wish to interact with and going to `/apikey`.
+
+You can regenerate your API key with `POST /api/v1/user/{id}/api/regenerate`, or from the Formbar profile UI when available. API keys are sent in the lowercase `api` socket header.
 
 ## Prepare socket for API calls
-Set the Formbar URL and API key with this. This will attempt to connect to Formbar and authenticate with the API key provided.
 ```JS
 const socket = io(FORMBAR_URL, {
     extraHeaders: {
@@ -31,87 +40,131 @@ const socket = io(FORMBAR_URL, {
 });
 ```
 
-## Connect to the Formbar
-To detect when you're connected, listen to the 'connect' event. From here, you can begin emitting and listening to various events.
-When connected, a `setClass` event will automatically be emitted. If you wish to manually get your active class in the future, then emit a `getActiveClass` event.
+For bearer-token auth:
+
+```JS
+const socket = io(FORMBAR_URL, {
+    extraHeaders: {
+        authorization: `Bearer ${accessToken}`
+    }
+});
+```
+
+## Connect to Formbar
+The server emits `setClass` after successful socket authentication. This value is the active class ID or `null`.
+
 ```JS
 socket.on('connect', () => {
     console.log('Connected');
 });
 
-socket.on('setClass', (newClassId) => {
-    console.log(`The user is currently in the class with id ${newClassId}`);
+socket.on('setClass', (classId) => {
+    console.log('Active class:', classId);
+});
+
+socket.on('error', (error) => {
+    // Most current socket errors are objects: { message, event }
+    console.error(error);
 });
 ```
 
-## Making a request
-Firstly, we're going to emit an event to join a class session. This requires the user to be in the classroom before making the request. To join a classroom for the first time, you would use the `joinRoom` event with a class code instead.<br>
-NOTE: The `joinClass` or `joinRoom` socket events will not work on teacher accounts.
+## Joining a class
+Use `joinClass` when the user is already enrolled in the class. Use `joinRoom` with a class code when enrolling for the first time. Guests must use `joinRoom`.
+
 ```JS
-let classId = 1; // Class Id here
-let classCode = 'vmnt' // If you're not already in the classroom, you can join it by using the class code.
+const classId = 1;
+const classCode = 'vmnt';
+
 socket.emit('joinClass', classId);
+
 socket.on('joinClass', (response) => {
-    // If joining the class is successful, it will return true.
-    if (response == true) {
-        console.log('Successfully joined class')
-        socket.emit('classUpdate')
-    } else {
-        // If not, try to join the classroom with the class code.
-        socket.emit('joinRoom', classCode);
-        console.log('Failed to join class: ' + response)
+    if (response === true || response?.success) {
+        console.log('Joined class');
+        socket.emit('classUpdate');
+        return;
     }
+
+    console.log('Could not join by id, trying class code:', response);
+    socket.emit('joinRoom', classCode);
 });
 ```
 
-After requesting data by emitting `classUpdate`, you can listen for the data like this. This is the same way the `joinClass` event works above.<br>
-The code below will log the classroom data.
+After requesting or receiving an update:
+
 ```JS
 socket.on('classUpdate', (classroomData) => {
     console.log(classroomData);
 });
 ```
 
-## Sending poll responses
+## Starting and answering polls
 
-This is how you can send a poll response when there's an active poll in the classroom. Below shows answering a true or false poll. If there's a text option in the poll, then you can use a third argument in order to send a text response.
+The current `startPoll` API accepts a single object. Legacy multi-argument calls still work, but new code should prefer the object form.
+
 ```JS
-// True or false 
-socket.emit('pollResp', 'True')
+socket.emit('startPoll', {
+    prompt: 'Which topics need more practice?',
+    answers: [
+        { answer: 'Callbacks', weight: 1, color: '#ff6b6b' },
+        { answer: 'Promises', weight: 1, color: '#4dabf7' },
+        { answer: 'Async/await', weight: 1, color: '#51cf66' }
+    ],
+    blind: false,
+    weight: 1,
+    tags: [],
+    excludedRespondents: [],
+    indeterminate: [],
+    allowVoteChanges: true,
+    allowTextResponses: true,
+    allowMultipleResponses: true
+});
 
-// Text response
-socket.emit('pollResp', '', 'Text response here')
+socket.on('startPoll', () => {
+    console.log('Poll started');
+});
 ```
 
-This will check if there is a connection error and attempt to reconnect in 5 seconds.
+Students answer with `pollResp`. Send a string for single-answer polls, an array for multi-answer polls, and `"remove"` or an empty array to clear a response.
+
+```JS
+// Single response
+socket.emit('pollResp', 'Promises');
+
+// Multiple responses with optional text
+socket.emit('pollResp', ['Promises', 'Async/await'], 'I need more examples.');
+
+// Remove a response
+socket.emit('pollResp', 'remove');
+```
+
+## Updating and clearing polls
+
+```JS
+// End and save the active poll to history
+socket.emit('updatePoll', { status: false });
+
+// Change who can vote
+socket.emit('updatePoll', { excludedRespondents: [12, 18, 21] });
+
+// Clear the poll from the class
+socket.emit('updatePoll', {});
+```
+
+## Socket connection errors
+
 ```JS
 socket.on('connect_error', (error) => {
-    /*
-        "xhr poll error" is just the error it give when it can't connect,
-        which is usually when the Formbar is not on or you are not on the same network.
-    */
-    if (error.message == 'xhr poll error') {
-        console.log('no connection');
-    } else {
-            console.log(error.message);
-        }
+    console.log('Socket connection error:', error.message);
 
-        setTimeout(() => {
-            socket.connect();
-        }, 5000);
-    });
+    setTimeout(() => {
+        socket.connect();
+    }, 5000);
+});
 ```
 
 # Usage in Python
 
-**IMPORTANT:** When sending websocket requests to Formbar, there are a few differences from the NodeJS way of making requests due to different implementations of SocketIO. When sending multiple arguments to Formbar, you will want to send them as a tuple. Additionally, True or False in Python will be converted to strings. In order to get around this, you will want to send them as numbers. True = 1 and False = 0.
-
-## Sending multiple arguments example with starting polls
-```py
-# The data sent is within a tuple: ()
-sio.emit('startPoll', ("1", False, "", [{"answer":"A","weight":1,"color":"#ff0000"}], {}, 1, [], [], [], [], False))
-```
-
+**IMPORTANT:** When sending multiple Socket.IO arguments from Python, send them as a tuple. Boolean values are supported by current Python Socket.IO clients, but if you are working with older clients and see booleans arrive incorrectly, use `1` and `0`.
 
 ## Add python-socketio[client] library
 ```py
@@ -121,37 +174,182 @@ pip install "python-socketio[client]"
 import socketio
 ```
 
-## Set up Formbar URL and API key
+## Set up Formbar URL and credentials
 ```py
-# Set your FormbarJS URL and API key
-FORMBAR_URL = 'http://172.16.3.159:420' # Example ip
-API_KEY = 'get your own api key and put it here'
+FORMBAR_URL = 'http://localhost:420'
+API_KEY = 'get your own API key and put it here'
 ```
 
-## Prepare socket for API calls
-Set the Formbar URL and API key with this. This will attempt to connect to Formbar and authenticate with the API key provided.
+## Connect to Formbar
 ```py
+import socketio
+
 sio = socketio.Client()
-```
 
-## Connect to the Formbar
-To detect when you're connected, listen to the 'connect' event. From here, you can begin emitting and listening to various events.
-```py
 @sio.event
 def connect():
     print('Connected to Formbar')
-    sio.emit('getActiveClass')
+    sio.emit('classUpdate')
 
 @sio.on('setClass')
-def on_set_class(new_class_id):
-    print(f'The user is currently in the class with id {new_class_id}')
+def on_set_class(class_id):
+    print(f'Active class: {class_id}')
+
+@sio.on('classUpdate')
+def on_class_update(data):
+    print(data)
 
 sio.connect(FORMBAR_URL, headers={'api': API_KEY})
 sio.wait()
 ```
-From here, usage in Python is very much the same as NodeJS. Just remember to send True/False values as numbers and to use tuples as shown at the beginning when sending multiple arguments to Formbar.
+
+## Starting a poll in Python
+```py
+sio.emit('startPoll', {
+    'prompt': 'Ready to move on?',
+    'answers': [
+        {'answer': 'Yes', 'weight': 1, 'color': '#51cf66'},
+        {'answer': 'No', 'weight': 1, 'color': '#ff6b6b'}
+    ],
+    'blind': False,
+    'weight': 1,
+    'tags': [],
+    'excludedRespondents': [],
+    'indeterminate': [],
+    'allowVoteChanges': True,
+    'allowTextResponses': False,
+    'allowMultipleResponses': False
+})
+```
+
+If you must call the legacy argument form from Python, put the arguments in a tuple:
+
+```py
+sio.emit('startPoll', ("1", False, "Ready?", [{"answer": "Yes", "weight": 1, "color": "#51cf66"}], False, 1, [], [], [], [], False, True))
+```
 
 # Socket Documentation
+
+## Permissions
+
+Formbar now uses scopes internally. The classic permission levels still exist as a rough shorthand, but socket handlers enforce scopes such as `class.poll.create` or `global.digipogs.transfer`.
+
+| Classic Role | Level | Typical Scope Coverage |
+|--------------|-------|------------------------|
+| Manager | 5 | Global system/user management plus all class scopes |
+| Teacher | 4 | Class creation/deletion, session control, student management, timer and digipog awards |
+| Mod | 3 | Poll creation/sharing/deletion, help/break approval, links/tags |
+| Student | 2 | Poll voting, help and break requests, pools, digipog transfers |
+| Guest | 1 | Limited class participation after enrollment/session join |
+| Banned | 0 | Blocked |
+
+## Common payloads
+
+### PollOptions
+```typescript
+PollOptions: {
+    answer: string,
+    weight?: number,   // Clamped to 1..5 by the server
+    color?: string,    // Hex color
+    correct?: boolean
+}
+```
+
+### StartPollData
+```typescript
+StartPollData: {
+    prompt: string,
+    answers: PollOptions[],
+    blind?: boolean,
+    allowVoteChanges?: boolean,
+    weight?: number,
+    tags?: string[],
+    excludedRespondents?: number[],
+    indeterminate?: string[],
+    allowTextResponses?: boolean,
+    allowMultipleResponses?: boolean
+}
+```
+
+### ClassUpdate
+Students receive a restricted, personalized class update. Control-panel users receive a richer payload.
+
+```typescript
+ClassUpdate: {
+    id: number,
+    className: string,
+    isActive: boolean,
+    owner: number,
+    timer: {
+        startTime?: number,
+        endTime?: number,
+        active: boolean,
+        sound?: boolean,
+        pausedAt?: number
+    },
+    poll: {
+        status: boolean,
+        responses: PollOptions[],
+        prompt: string,
+        weight: number,
+        blind: boolean,
+        excludedRespondents?: number[],
+        allowVoteChanges?: boolean,
+        allowTextResponses?: boolean,
+        allowMultipleResponses?: boolean,
+        totalResponses?: number,
+        totalResponders?: number
+    },
+    settings: object,
+    myId?: number,
+    myTags?: string[],
+    myRoles?: object[],
+    permissions?: object,
+    key?: string,
+    tags?: string[],
+    roles?: object[],
+    students?: {
+        [userId: number]: {
+            id: number,
+            displayName: string,
+            activeClass: number | null,
+            roles: object,
+            tags: string[],
+            pollRes: object,
+            help: object | boolean | null,
+            break: string | boolean | null,
+            pogMeter: number,
+            isGuest: boolean
+        }
+    }
+}
+```
+
+### CustomPollData
+`customPollUpdate` sends four arguments rather than one object.
+
+```typescript
+customPollUpdate(
+    publicPolls: number[],
+    classroomPolls: number[],
+    userCustomPolls: number[],
+    customPollsData: {
+        [pollId: number]: {
+            id: number,
+            owner: number,
+            name: string,
+            prompt: string,
+            answers: PollOptions[],
+            textRes: boolean,
+            blind: boolean,
+            allowVoteChanges: boolean,
+            allowMultipleResponses: boolean,
+            weight: number,
+            public: boolean
+        }
+    }
+)
+```
 
 ## Sending events
 
@@ -159,146 +357,95 @@ These are events that you can send through `socket.emit()`.
 
 ### Class Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|-------------|-------------|
-| `startClass` | _None_ | Teacher Permissions | Starts the class the user is currently in. |
-| `endClass` | _None_ | Teacher Permissions | Ends the class the the user is currently in. |
-| `joinClass` | `classId: number` | Guest Permissions | Joins a class session. |
-| `joinRoom` | `classCode: string` | Guest Permissions | Joins a classroom. |
-| `leaveClass` | _None_ | Guest Permissions | Leaves the class session that the user is currently in. This will not completely remove the user from the classroom. |
-| `leaveRoom` | _None_ | Guest Permissions | Leaves the classroom the user is currently in. This will completely remove the user from the classroom. |
-| `getActiveClass` | _None_ | Guest Permissions | Retrieves & synchronizes the class the API socket is currently in. |
-| `isClassActive` | _None_ | Teacher Permissions | Gets whether the class the user is in is active. Returns on same event. |
-| `setClassSetting` | `setting: string`<br>`value: any` | Teacher Permissions | Updates a class setting. |
-| `regenerateClassCode` | _None_ | Teacher Permissions | Regenerates the class access code. |
-| `changeClassName` | `name: string` | Teacher Permissions | Changes the class name. |
-| `deleteClass` | `classId: number` | Teacher Permissions | Deletes an owned classroom. |
-| `classKickStudent` | `email: string` | Mod/Teacher Permissions | Kicks a student from the class. |
-| `classKickStudents` | _None_ | Mod/Teacher Permissions | Kicks all students from the class. |
-| `classBanUser` | `email: string` | Mod/Teacher Permissions | Bans a user from the class. |
-| `classUnbanUser` | `email: string` | Mod/Teacher Permissions | Unbans a user in the class. |
-| `classPermChange` | `userId: number`<br>`newPerm: number` | Mod/Teacher Permissions | Changes a user's class permission. |
-| `setClassPermissionSetting` | `permission: string`<br>`level: number` | Manager Permissions | Sets class permission thresholds. |
-| `updateExcludedRespondents` | `respondents: number[]` | Teacher Permissions | Updates the list of students excluded from polls. Also automatically excludes offline/break/excluded tagged students. |
+| Event Name | Parameters | Required Scope | Description |
+|------------|------------|----------------|-------------|
+| `startClass` | _None_ | `class.session.start` | Starts the active class session. |
+| `endClass` | _None_ | `class.session.end` | Ends the active class session. |
+| `joinClass` | `classIdOrKey: number \| string` | Authenticated/enrolled user | Joins a loaded class session. The user must already be enrolled unless they own the class. |
+| `joinRoom` | `classCode: string` | Authenticated user | Enrolls in a classroom by code and joins it. Guests must use this event. |
+| `leaveClass` | _None_ | Authenticated user | Leaves the active class session but keeps classroom membership. Guests are removed from the classroom. |
+| `leaveRoom` | _None_ | Authenticated user | Permanently unenrolls from the current classroom. |
+| `getActiveClass` | _None_ | API socket | Re-syncs API sockets with the user's active class and emits `setClass`. Legacy form `getActiveClass(apiKey)` is deprecated. |
+| `isClassActive` | _None_ | `class.session.settings` | Returns the current active state on `isClassActive`. |
+| `setClassSetting` | `setting: string, value: any` or `settings: object` | `class.session.settings` | Updates class settings and broadcasts `classUpdate`. |
+| `regenerateClassCode` | _None_ | `class.session.regenerate_code` | Regenerates the class access code and emits `reload` to the caller. |
+| `changeClassName` | `name: string` | `class.session.rename` | Changes the class name and confirms on `changeClassName`. |
+| `deleteClass` | `classId: number` | `global.class.delete` | Deletes an owned/managed classroom and refreshes owned classes. |
+| `classKickStudent` | `email: string` | `class.students.kick` | Removes a student from the classroom and session. |
+| `classRemoveFromSession` | `userId: number` | `class.students.kick` | Removes a student from the current session without unenrolling them. |
+| `classKickStudents` | _None_ | `class.students.kick` | Removes all students from the current session. |
+| `classBanUser` | `email: string` | `class.students.ban` | Applies the class blocked role to a user. |
+| `classUnbanUser` | `email: string` | `class.students.ban` | Removes the class blocked role from a user. |
+| `updateExcludedRespondents` | `respondents: number[]` | `class.students.read` | Updates poll exclusions and also excludes offline, on-break, and `Excluded` tagged students. |
 
 ### User Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `getOwnedClasses` | `email: string` | Teacher Permissions | Retrieves the classes that the user owns and returns them on the same event. |
-| `logout` | _None_ | Guest Permissions | Logs the current user out. |
+| Event Name | Parameters | Required Scope | Description |
+|------------|------------|----------------|-------------|
+| `getOwnedClasses` | `email: string` | `global.class.create` | Retrieves classes owned by a user and returns them on `getOwnedClasses`. |
+| `logout` | _None_ | Authenticated user | Logs the current socket/session out. |
 
 ### Poll Sockets
 
-#### Structures
-These are custom types used in the sockets below.
-
-<a id="type-poll"></a>
-#### Poll
-```typescript
-Poll: {
-    status: Boolean,         // Whether poll is active
-    responses: Object,       // Response data for each option
-    textRes: Boolean,        // Whether text responses are enabled
-    prompt: String,          // The poll question/prompt
-    weight: Number,          // Poll weight value
-    blind: Boolean,          // Whether responses are hidden
-    requiredTags: String[],  // Required tags for responding
-    studentBoxes: String[],  // Student selection boxes
-    lastResponse: Array,     // Previous response data
-    allowedResponses: Array, // Permitted response options
-    multiRes: Boolean        // Whether multiple responses are allowed
-}
-```
-
-<a id="type-polloptions"></a>
-#### PollOptions
-```typescript
-PollOptions: {
-    answer: String,   // The answer text
-    weight: Number,   // The weight of the answer
-    color: String     // The color of the answer in hex
-}
-```
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `startPoll` | `responseNumber: number`<br>`responseTextBox: number`<br>`pollPrompt: string`<br>`polls: `[`PollOptions`](#type-polloptions)`[]`<br>`blind: boolean`<br>`weight: number`<br>`tags: string[]`<br>`boxes: string[]`<br>`indeterminate: string[]`<br>`lastResponse: any[]`<br>`multiRes: boolean`<br>`allowVoteChanges: boolean` | Teacher Permissions | Starts a poll in the current class. Supports legacy args (above) or a single object with equivalent fields. |
-| `updatePoll` | `options: object` | Teacher Permissions | Updates poll properties dynamically. Can update status, excludedRespondents, blind, etc. Pass empty object `{}` to clear the poll. |
-| `pollResp` | `response: string`<br>`textResponse?: string` | Student Permissions | Responds to a poll in the current class. |
-| `classPoll` | `poll: { name, prompt, answers[], textRes, blind, allowVoteChanges, weight, public }` | Teacher Permissions | Saves a new custom poll. |
-| `savePoll` | `poll: { ... }`<br>`pollId?: number` | Teacher Permissions | Creates/updates a custom poll. |
-| `deletePoll` | `pollId: number` | Teacher Permissions | Deletes a custom poll owned by the user. |
-| `setPublicPoll` | `pollId: number`<br>`value: boolean` | Mod Permissions | Sets a custom poll to be public. |
-| `sharePollToUser` | `pollId: number`<br>`email: string` | Mod Permissions | Shares a custom poll with a user. |
-| `removeUserPollShare` | `pollId: number`<br>`userId: number` | Mod Permissions | Unshares a custom poll from a user. |
-| `getPollShareIds` | `pollId: number` | Mod Permissions | Requests the ids of shared polls. |
-| `sharePollToClass` | `pollId: number`<br>`classId: number` | Mod Permissions | Shares a custom poll to a class. |
-| `removeClassPollShare` | `pollId: number`<br>`classId: number` | Mod Permissions | Unshares a custom poll from a class. |
-| `getPreviousPolls` | `index: number` | Teacher Permissions | Retrieves 20 previous polls starting at the given index. Returns on same event. |
+| Event Name | Parameters | Required Scope | Description |
+|------------|------------|----------------|-------------|
+| `startPoll` | `poll: StartPollData` or legacy positional args | `class.poll.create` | Starts a poll in the current class. The class must be active. |
+| `updatePoll` | `options: object` | `class.poll.create` | Updates current poll fields. `{ status: false }` ends/saves, `{}` clears. |
+| `pollResp` | `response: string \| string[]`, `textResponse?: string` | `class.poll.vote` | Responds to the active poll. Use arrays for multi-response polls. |
+| `classPoll` | `poll: object` | `class.poll.create` | Saves a new custom poll and emits `classPollSave` with the new ID. |
+| `savePoll` | `poll: object`, `pollId?: number` | `class.poll.create` | Creates or updates a custom poll. Updates require ownership. |
+| `deletePoll` | `pollId: number` | `class.poll.delete` | Deletes a custom poll owned by the current user. |
+| `setPublicPoll` | `pollId: number`, `value: boolean` | `class.poll.share` | Marks a custom poll public/private and refreshes custom poll data. |
+| `sharePollToUser` | `pollId: number`, `email: string` | `class.poll.share` | Shares a custom poll with a user. |
+| `removeUserPollShare` | `pollId: number`, `userId: number` | `class.poll.share` | Removes a user poll share. |
+| `getPollShareIds` | `pollId: number` | `class.poll.share` | Returns user/class share rows on `getPollShareIds`. |
+| `sharePollToClass` | `pollId: number`, `classId: number` | `class.poll.share` | Shares a custom poll with a class. |
+| `removeClassPollShare` | `pollId: number`, `classId: number` | `class.poll.share` | Removes a class poll share. |
 
 ### Help Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `help` | `reason: string` | Guest/Student Permissions | Sends a help ticket with a reason. |
-| `deleteTicket` | `studentId: number` | Mod Permissions | Deletes a student's help ticket. |
+| Event Name | Parameters | Required Scope | Description |
+|------------|------------|----------------|-------------|
+| `help` | `reason: string` | `class.help.request` | Sends or updates the current user's help ticket. |
+| `deleteTicket` | `studentId: number` | `class.help.approve` | Deletes a student's help ticket. |
 
 ### Break Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `requestBreak` | `reason: string` | Student Permissions | Requests a break with a reason in the current class. |
-| `endBreak` | _None_ | Student Permissions | Ends the current student's break. |
-| `approveBreak` | `isApproved: boolean`<br>`userId: number` | Mod Permissions | Approves a student's break request. |
+| Event Name | Parameters | Required Scope | Description |
+|------------|------------|----------------|-------------|
+| `requestBreak` | `reason: string` | `class.break.request` | Sends a break request. |
+| `endBreak` | _None_ | `class.break.request` | Ends the current user's break. |
+| `approveBreak` | `breakApproval: boolean`, `userId: number` | `class.break.approve` | Approves or denies a student's break request. |
 
 ### Tag Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `setTags` | `tags: string[]` | Teacher Permissions | Updates the class tag list. |
-| `saveTags` | `studentId: number`<br>`tags: string[]` | Teacher Permissions | Saves tags for a specific student. |
-
-### Timer Sockets
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `vbTimer` | _None_ | Guest Permissions | Requests the timer data for the virtual bar (server multicasts current timer). |
-| `timer` | `startTime: number`<br>`active: boolean`<br>`sound: boolean` | Teacher Permissions | Starts/updates the server-side timer. |
-| `timerOn` | _None_ | Teacher Permissions | Gets whether there is an active timer (responds on same event). |
-| `timerSound` | _None_ | Any | Plays when the timer ends and sound is enabled. |
+| Event Name | Parameters | Required Scope | Description |
+|------------|------------|----------------|-------------|
+| `setTags` | `tags: string[]` | `class.tags.manage` | Updates the class tag list. |
+| `saveTags` | `studentId: number`, `tags: string[]` | `class.tags.manage` | Saves tags for a specific student. |
 
 ### Update Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `classUpdate` | _None_ | Guest Permissions | Requests current classroom data. |
-| `customPollUpdate` | _None_ | Mod/Teacher Permissions | Requests latest custom poll data for the user. |
-| `classBannedUsersUpdate` | _None_ | Teacher Permissions | Requests an updated banned users list. |
+| Event Name | Parameters | Required Scope | Description |
+|------------|------------|----------------|-------------|
+| `classUpdate` | _None_ | Authenticated class user | Requests current classroom data for the caller. |
+| `customPollUpdate` | _None_ | `class.poll.create` | Requests latest custom poll data for the user. |
+| `classBannedUsersUpdate` | _None_ | `class.students.ban` | Requests the banned-user ID list for the current class. |
+| `getClassroom` | _None_ | Legacy authenticated user | Deprecated alias for an explicit `classUpdate` pull. |
 
 ### Digipog Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `awardDigipogs` | `awardData: { userId, amount }` | Teacher Permissions | Awards digipogs to a user. |
-| `transferDigipogs` | `transferData: { from, to, amount, reason, pin }` | Student Permissions | Transfers digipogs between two users. |
+| Event Name | Parameters | Required Scope | Description |
+|------------|------------|----------------|-------------|
+| `awardDigipogs` | `awardData: { from?: number, to: number, amount: number, reason?: string }` | `class.digipogs.award` | Awards digipogs to a user. |
+| `transferDigipogs` | `transferData: { from: number \| object, to: number, amount: number, reason?: string, pin: string \| number, pool?: boolean }` | `global.digipogs.transfer` | Transfers digipogs between users or to a pool. |
 
-### Pool Sockets
+### Legacy Authentication Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `poolCreate` | `data: { name: string, description: string }` | Student Permissions | Creates a new digipog pool. Maximum 5 pools per user. |
-| `poolDelete` | `data: { poolId: number }` | Student Permissions | Deletes a pool owned by the user. |
-| `poolAddMember` | `data: { poolId: number, userId: number }` | Student Permissions | Adds a member to a pool the user owns. |
-| `poolRemoveMember` | `data: { poolId: number, userId: number }` | Student Permissions | Removes a member from a pool the user owns. |
-| `poolPayout` | `data: { poolId: number }` | Student Permissions | Distributes pool funds equally among all members. |
-
-### User Info Sockets
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `refreshApiKey` | _None_ | Student Permissions | Regenerates the user's API key. Returns on `apiKeyUpdated` event. |
-| `refreshPin` | `newPin: string` | Student Permissions | Updates the user's PIN (4-6 digits). Returns on `pinUpdated` event. |
+| Event Name | Parameters | Status | Description |
+|------------|------------|--------|-------------|
+| `getActiveClass` | `apiKey: string` | Deprecated | Legacy API-key auth. Prefer `api` connection header. |
+| `auth` | `{ token: string }` | Deprecated | Legacy JWT auth. Prefer `authorization` connection header. |
 
 ## Receiving events
 
@@ -306,266 +453,191 @@ These are sockets that you can listen to through `socket.on()`.
 
 ### Class Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|-------------|-------------|
-| `setClass` | `classId: number` | Guest Permissions | Retrieves the current class ID the user is active in. This gets sent after emitting `getActiveClass` as well as any time the user joins a class session. |
-| `joinClass` | `response: boolean \| string` | Guest Permissions | Response after attempting to join a class. Returns `true` on success, error message on failure. |
-| `isClassActive` | `isActive: boolean` | Teacher Permissions | Returns whether the class is currently active. |
-| `changeClassName` | `name: string` | Teacher Permissions | Confirms the class name was changed. |
-| `reload` | _None_ | Any | Signals the client to reload the page. |
+| Event Name | Parameters | Description |
+|------------|------------|-------------|
+| `setClass` | `classId: number \| null` | Sent after socket auth and whenever active class changes. |
+| `joinClass` | `true` or `{ success: boolean, roomId?: number }` | Response after class join/enrollment. Errors arrive on `error`. |
+| `isClassActive` | `isActive: boolean` | Response to `isClassActive` and broadcast when class starts/ends. |
+| `changeClassName` | `name: string` | Confirms a class name change. |
+| `reload` | _None_ | Tells the client to reload, commonly after class code regeneration or unenrollment. |
+| `break` | `breakApproval: boolean` | Sent to a student/API socket when a break is approved/ended. |
 
 ### User Sockets
 
-#### Structures
-These are custom types used in the sockets below.
-
-<a id="type-ownedclass"></a>
-#### OwnedClass
-```typescript
-OwnedClass: {
-    name: String,    // Name of the classroom
-    id: Number       // Unique identifier of the classroom
-}
-```
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|-------------|-------------|
-| `getOwnedClasses` | `ownedClasses: `[`OwnedClass`](#type-ownedclass)`[]` | Teacher Permissions | Retrieves the result of the `getOwnedClasses` event. |
+| Event Name | Parameters | Description |
+|------------|------------|-------------|
+| `getOwnedClasses` | `{ name: string, id: number }[]` | Classes owned by the requested user. |
 
 ### Poll Sockets
 
-#### Structures
-These are custom types used in the sockets below.
+| Event Name | Parameters | Description |
+|------------|------------|-------------|
+| `startPoll` | _None_ | Confirms that the poll was started by the caller. |
+| `classPollSave` | `pollId: number` | New custom poll ID after `classPoll`. |
+| `getPollShareIds` | `userPollShares: { pollId: number, userId: number }[]`, `classPollShares: { pollId: number, classId: number, name: string }[]` | Share rows for a custom poll. |
 
-<a id="type-userpollshares"></a>
-#### UserPollShares
-```typescript
-UserPollShares: {
-    pollId: Number,   // The ID of the poll
-    userId: Number,   // The ID of the user
-    username: String  // The username of the user
-}
-```
+### Update Sockets
 
-<a id="type-classpollshares"></a>
-#### ClassPollShares
-```typescript
-ClassPollShares: {
-    pollId: Number,   // The ID of the poll
-    classId: Number,  // The ID of the class
-    name: String      // The name of the class
-}
-```
+| Event Name | Parameters | Description |
+|------------|------------|-------------|
+| `classUpdate` | `classroomData: ClassUpdate` | Current classroom snapshot. Teacher/control-panel users receive student and class management fields; students receive a restricted personalized snapshot. |
+| `customPollUpdate` | `publicPolls, classroomPolls, userCustomPolls, customPollsData` | Custom poll access data for the user. |
+| `classBannedUsersUpdate` | `bannedUserIds: number[]` | Class-banned user IDs. |
+| `managerUpdate` | `users: object[]`, `classrooms: object[]` | Manager dashboard data for manager sockets. |
 
-<a id="type-previouspoll"></a>
-#### PreviousPoll
-```typescript
-PreviousPoll: {
-    id: Number,             // Poll ID
-    class: Number,          // Class ID
-    date: String,           // Date of the poll in format "M/D/YYYY"
-    data: {
-        prompt: String,     // Poll question/prompt
-        names: String[],    // Array of student names who responded
-        letter: String[],   // Array of button responses
-        text: String[]      // Array of text responses
-    }
-}
-```
+### Digipog Sockets
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `startPoll` | _None_ | Guest Permissions | Alerts the client that a poll has started. |
-| `getPollShareIds` | `userPollShares: `[`UserPollShares`](#type-userpollshares)`[]`<br>`classPollShares: `[`ClassPollShares`](#type-classpollshares)`[]` | Mod Permissions | Returns the requested shared poll ids. |
-| `getPreviousPolls` | `previousPolls: any[]`<br>`totalCount: number` | Teacher Permissions | Returns paged previous polls for the class. |
-| `classPollSave` | `pollId: number` | Teacher Permissions | Returns the poll ID after successfully saving a custom poll. |
+| Event Name | Parameters | Description |
+|------------|------------|-------------|
+| `awardDigipogsResponse` | `{ success: boolean, message?: string, ... }` | Result after awarding digipogs. |
+| `transferResponse` | `{ success: boolean, message: string, ... }` | Result after transferring digipogs. |
 
 ### Sound Events
 
 These events are emitted to play sounds on the client.
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|-------------|-------------|
-| `joinSound` | _None_ | Any | Plays when a student joins the class. |
-| `leaveSound` | _None_ | Any | Plays when a student leaves or is kicked from the class. |
-| `kickStudentsSound` | _None_ | Any | Plays when all students are kicked from the class. |
-| `helpSound` | _None_ | Any | Plays when a student sends a help ticket. |
-| `startClassSound` | _None_ | Any | Plays when a class session starts. |
-| `endClassSound` | _None_ | Any | Plays when a class session ends. |
-| `pollSound` | _None_ | Any | Plays when a new poll is created. |
-| `removePollSound` | _None_ | Any | Plays when a poll is removed. |
-
-### Timer Sockets
-
-#### Structures
-These are custom types used in the sockets below.
-
-<a id="type-timedata"></a>
-#### TimeData
-```typescript
-TimeData: {
-    timeLeft: Number,    // Seconds remaining on timer
-    startTime: Number,   // Initial timer duration in seconds
-    sound: Boolean,      // Whether sound should play when timer ends
-    active: Boolean      // Whether timer is currently running
-}
-```
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `vbTimer` | `newTimeData: `[`TimeData`](#type-timedata) | Guest Permissions | Retrieves the current timer data for the virtual bar. |
-| `timerOn` | `time: boolean` | Teacher Permissions | Returns whether or not there is an active timer. |
-| `timerSound` | _None_ | Any | Plays when the timer ends and sound is enabled. |
-
-### Update Sockets
-
-#### Structures
-These are custom types used in the sockets below.
-
-<a id="type-custompolldata"></a>
-#### CustomPollData
-```typescript
-CustomPollData: {
-    publicPolls: Number[],      // Array of poll IDs that are public
-    classroomPolls: Number[],   // Array of poll IDs shared with the classroom
-    userCustomPolls: Number[],  // Array of poll IDs the user has access to (owned + shared)    
-    customPollsData: {          // Object containing poll data
-        [polId: number]: {
-            id: Number,
-            owner: Number,
-            name: String,
-            prompt: String,
-            answers: String[],  // Parsed from JSON
-            textRes: Boolean,
-            blind: Boolean,
-            weight: Number,
-            public: Boolean
-        }
-    }
-}
-```
-
-<a id="type-quiz"></a>
-#### Quiz
-Quizzes are not currently functional.
-```typescript
-Quiz: {
-    questions: String[],        // Array of quiz questions
-    totalScore: Number,         // Maximum possible score
-    numOfQuestions: Number,     // Total number of questions
-    pointsPerQuestion: Number   // Score per question (totalScore / numOfQuestions)
-}
-```
-
-<a id="type-plugin"></a>
-#### Plugin
-```typescript
-Plugin: {
-    id: Number,      // The plugin's ID
-    name: String,    // The plugin's name
-    url: String      // The plugin's URL
-}
-```
-
-<a id="type-previouspoll-update"></a>
-#### PreviousPoll
-```typescript
-PreviousPoll: {
-    id: Number,             // Poll ID
-    class: Number,          // Class ID
-    date: String,           // Date of the poll in format "M/D/YYYY"
-    data: {
-        prompt: String,     // Poll question/prompt
-        names: String[],    // Array of student names who responded
-        letter: String[],   // Array of button responses
-        text: String[]      // Array of text responses
-    }
-}
-```
-
-<a id="type-classpermissions"></a>
-#### ClassPermissions
-```typescript
-ClassPermissions: {
-    [permission: string]: Number    // Permission level required for each action
-}
-```
-
-<a id="type-classroom"></a>
-#### Classroom
-```typescript
-Classroom: {
-    id: Number,
-    className: String,
-    isActive: Boolean,
-    students: {
-        [username: String]: {
-            username: String,
-            tags: String,                   // Comma-separated list of tags
-            classPermissions: Number,       // Permission level
-            activeClasses: String[],        // List of active class IDs
-        }
-    },
-    sharedPolls: Number[],                  // List of shared poll IDs
-    poll: Poll,                             // Current poll data
-    key: String,                            // Class key
-    lesson: Object,                         // Lesson data
-    activeLesson: Boolean,                  // Whether a lesson is active
-    currentStep: Number,                    // Current lesson step
-    quiz: Boolean,                          // Whether a quiz is active
-    mode: String,                           // Current class mode
-    permissions: ClassPermissions,          // Class permission data
-    pollHistory: PreviousPoll[],            // List of previous poll data
-    tagNames: String[],                     // Available tags for the class
-    settings: {
-        mute: Boolean,
-        filter: String,
-        sort: String,
-    },
-    timer: TimeData                         // Timer data
-}
-```
-
-<a id="type-user"></a>
-#### User
-```typescript
-User: {
-    id: Number,
-    username: String,
-    permissions: Number,
-    displayName: String
-}
-```
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `classUpdate` | `classroomData: `[`Classroom`](#type-classroom) | Guest Permissions | Sends the client new classroom data. |
-| `customPollUpdate` | `customPollData: `[`CustomPollData`](#type-custompolldata) | Mod/Teacher Permissions | Sends the client new custom poll data. |
-| `classBannedUsersUpdate` | `bannedUserData: string[]` | Teacher Permissions | Sends the client an updated banned users list. |
-| `managerUpdate` | `user: `[`User`](#type-user)`[]`<br>`classrooms: `[`Classroom`](#type-classroom)`[]` | Manager Permissions | Sends the client data needed for the manager panel. |
-| `apiKeyUpdated` | `newKey: string` | Student Permissions | Emitted after `refreshApiKey`. |
-| `pinUpdated` | `newPin: string` | Student Permissions | Emitted after `refreshPin`. |
-
-### Digipog Sockets
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `awardDigipogsResponse` | `result: { success: boolean, message: string }` | Teacher Permissions | Result after awarding digipogs. |
-| `transferResponse` | `result: { success: boolean, message: string }` | Student Permissions | Result after transferring digipogs. |
-
-### Pool Sockets
-
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `poolCreateResponse` | `response: { success: boolean, message: string }` | Student Permissions | Result after creating a pool. |
-| `poolDeleteResponse` | `response: { success: boolean, message: string }` | Student Permissions | Result after deleting a pool. |
-| `poolAddMemberResponse` | `response: { success: boolean, message: string }` | Student Permissions | Result after adding a member to a pool. |
-| `poolRemoveMemberResponse` | `response: { success: boolean, message: string }` | Student Permissions | Result after removing a member from a pool. |
-| `poolPayoutResponse` | `response: { success: boolean, message: string }` | Student Permissions | Result after pool payout. |
+| Event Name | Parameters | Description |
+|------------|------------|-------------|
+| `joinSound` | _None_ | Student joined the class. |
+| `leaveSound` | _None_ | Student left, was kicked, or was unenrolled. |
+| `kickStudentsSound` | _None_ | All students were kicked from the class session. |
+| `helpSound` | _None_ | Student sent a help ticket. |
+| `breakSound` | _None_ | Student requested a break. |
+| `startClassSound` | _None_ | Class session started. |
+| `endClassSound` | _None_ | Class session ended. |
+| `pollSound` | _None_ | Poll response was added/changed. |
+| `removePollSound` | _None_ | Poll response was removed. |
 
 ### General Events
 
-| Event Name | Parameters | Permissions | Description |
-|------------|------------|--------------|-------------|
-| `message` | `message: string` | Any | General message from the server (info, success, warnings). |
-| `error` | `error: string` | Any | Error message from the server. |
+| Event Name | Parameters | Description |
+|------------|------------|-------------|
+| `message` | `message: string` | Human-readable success/warning message. |
+| `error` | `{ message: string, event: string }` or legacy string | Error response. Current handlers generally use an object. |
+| `deprecationWarning` | `{ message: string, event: string, recommendation: string }` | Sent after deprecated auth event usage. |
+
+# Examples
+
+## Teacher: start class, create poll, then end poll
+
+```JS
+socket.emit('startClass');
+
+socket.emit('startPoll', {
+    prompt: 'What should we review first?',
+    answers: [
+        { answer: 'Loops', weight: 1, color: '#ffd43b' },
+        { answer: 'Functions', weight: 1, color: '#74c0fc' },
+        { answer: 'Objects', weight: 1, color: '#b197fc' }
+    ],
+    allowVoteChanges: true,
+    allowTextResponses: false,
+    allowMultipleResponses: false
+});
+
+socket.on('classUpdate', (classroom) => {
+    console.log(classroom.poll.totalResponses, 'responses so far');
+});
+
+// Later
+socket.emit('updatePoll', { status: false });
+```
+
+## Student: join by code and answer with text
+
+```JS
+socket.emit('joinRoom', 'vmnt');
+
+socket.on('joinClass', (response) => {
+    if (response?.success) {
+        socket.emit('classUpdate');
+    }
+});
+
+socket.on('classUpdate', (classroom) => {
+    if (classroom.poll?.status) {
+        socket.emit('pollResp', 'Functions', 'I also want recursion practice.');
+    }
+});
+```
+
+## Mod/teacher: help and break workflow
+
+```JS
+socket.on('classUpdate', (classroom) => {
+    for (const student of Object.values(classroom.students || {})) {
+        if (student.help) {
+            console.log(`${student.displayName} needs help`, student.help);
+        }
+
+        if (typeof student.break === 'string') {
+            socket.emit('approveBreak', true, student.id);
+        }
+    }
+});
+
+socket.emit('deleteTicket', 42);
+```
+
+## Custom poll sharing
+
+```JS
+socket.emit('savePoll', {
+    name: 'Exit Ticket',
+    prompt: 'How confident are you?',
+    answers: [
+        { answer: '1', weight: 1, color: '#ff8787' },
+        { answer: '2', weight: 1, color: '#ffd43b' },
+        { answer: '3', weight: 1, color: '#69db7c' }
+    ],
+    textRes: true,
+    blind: true,
+    allowVoteChanges: true,
+    allowMultipleResponses: false,
+    weight: 1,
+    public: false
+});
+
+socket.emit('sharePollToUser', 12, 'student@example.com');
+socket.emit('sharePollToClass', 12, 3);
+socket.emit('getPollShareIds', 12);
+```
+
+## Digipog transfer
+
+```JS
+socket.emit('transferDigipogs', {
+    from: 1,
+    to: 2,
+    amount: 25,
+    reason: 'Study group reward',
+    pin: '1234'
+});
+
+socket.on('transferResponse', (result) => {
+    console.log(result.success, result.message);
+});
+```
+
+# Removed or changed socket events
+
+These events were present in older wiki docs but are not registered in the current socket codebase:
+
+| Old Event | Current Status |
+|-----------|----------------|
+| `vbTimer`, `timer`, `timerOn`, `timerSound` | Removed from sockets. Use HTTP timer endpoints under `/api/v1/class/{id}/timer` and read timer state from `classUpdate.timer`. |
+| `poolCreate`, `poolDelete`, `poolAddMember`, `poolRemoveMember`, `poolPayout` | Removed from sockets. Use HTTP pool endpoints under `/api/v1/pools/...`. |
+| `classPermChange`, `setClassPermissionSetting` | Removed. Class access is now role/scope based. Use HTTP class role endpoints under `/api/v1/class/{id}/roles` and `/api/v1/class/{id}/students/{userId}/roles`. |
+| `getPreviousPolls` | Removed from sockets. Poll history is available through HTTP poll endpoints/Swagger rather than a socket handler. |
+| `refreshApiKey`, `refreshPin` | Removed from sockets. Use HTTP user API key and PIN endpoints. |
+
+Notable changed events:
+
+| Event | Change |
+|-------|--------|
+| `startPoll` | Prefer a single object payload. Legacy positional arguments still work. |
+| `pollResp` | Supports `string[]` for multi-response polls and `"remove"`/`[]` for removing a response. |
+| `customPollUpdate` | Emits four arguments, not one wrapper object. |
+| `joinRoom` | Emits its result through `joinClass`; success is now commonly `{ success: true, roomId }`. |
+| `getActiveClass` and `auth` | Legacy auth usage is deprecated. Pass `api` or `authorization` headers when connecting. |
+| `error` | Current errors are generally `{ message, event }` objects instead of plain strings. |
