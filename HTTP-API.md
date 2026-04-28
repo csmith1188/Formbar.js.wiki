@@ -103,7 +103,7 @@ Formbar.js supports these HTTP authentication methods:
 Use `/api/v1/auth/login` or `/api/v1/auth/refresh` to obtain an access token, then include it in the `Authorization` header.
 
 ```javascript
-const response = await fetch('https://formbar.example.com/api/v1/auth/login', {
+const response = await fetch('https://formbeta.yorktechapps.com/api/v1/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -117,7 +117,7 @@ const accessToken = data.accessToken;
 ```
 
 ```javascript
-const me = await fetch('https://formbar.example.com/api/v1/user/me', {
+const me = await fetch('https://formbeta.yorktechapps.com/api/v1/user/me', {
     headers: { Authorization: `Bearer ${accessToken}` }
 }).then((res) => res.json());
 ```
@@ -131,7 +131,7 @@ const headers = {
     'Content-Type': 'application/json'
 };
 
-fetch('https://formbar.example.com/api/v1/user/me', { headers });
+fetch('https://formbeta.yorktechapps.com/api/v1/user/me', { headers });
 ```
 
 ```python
@@ -142,7 +142,7 @@ headers = {
     'Content-Type': 'application/json'
 }
 
-response = requests.get('https://formbar.example.com/api/v1/user/me', headers=headers)
+response = requests.get('https://formbeta.yorktechapps.com/api/v1/user/me', headers=headers)
 ```
 
 Errors are JSON and usually include `error`, `message`, or both depending on the error middleware path:
@@ -300,7 +300,7 @@ See `/docs` for full request/response schemas. The table below is a quick map of
 ## Login and call `/user/me`
 
 ```javascript
-const baseUrl = 'https://formbar.example.com/api/v1';
+const baseUrl = 'https://formbeta.yorktechapps.com/api/v1';
 
 const login = await fetch(`${baseUrl}/auth/login`, {
     method: 'POST',
