@@ -145,20 +145,6 @@ headers = {
 response = requests.get('https://formbar.example.com/api/v1/user/me', headers=headers)
 ```
 
-### 3. Session Authentication
-For Formbar's browser UI, users authenticate through the web interface and use session cookies.
-
-## Response Format
-
-Most current v1 endpoints return:
-
-```json
-{
-    "success": true,
-    "data": {}
-}
-```
-
 Errors are JSON and usually include `error`, `message`, or both depending on the error middleware path:
 
 ```json
