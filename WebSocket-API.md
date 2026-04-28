@@ -616,26 +616,3 @@ socket.on('transferResponse', (result) => {
     console.log(result.success, result.message);
 });
 ```
-
-# Removed or changed socket events
-
-These events were present in older wiki docs but are not registered in the current socket codebase:
-
-| Old Event | Current Status |
-|-----------|----------------|
-| `vbTimer`, `timer`, `timerOn`, `timerSound` | Removed from sockets. Use HTTP timer endpoints under `/api/v1/class/{id}/timer` and read timer state from `classUpdate.timer`. |
-| `poolCreate`, `poolDelete`, `poolAddMember`, `poolRemoveMember`, `poolPayout` | Removed from sockets. Use HTTP pool endpoints under `/api/v1/pools/...`. |
-| `classPermChange`, `setClassPermissionSetting` | Removed. Class access is now role/scope based. Use HTTP class role endpoints under `/api/v1/class/{id}/roles` and `/api/v1/class/{id}/students/{userId}/roles`. |
-| `getPreviousPolls` | Removed from sockets. Poll history is available through HTTP poll endpoints/Swagger rather than a socket handler. |
-| `refreshApiKey`, `refreshPin` | Removed from sockets. Use HTTP user API key and PIN endpoints. |
-
-Notable changed events:
-
-| Event | Change |
-|-------|--------|
-| `startPoll` | Prefer a single object payload. Legacy positional arguments still work. |
-| `pollResp` | Supports `string[]` for multi-response polls and `"remove"`/`[]` for removing a response. |
-| `customPollUpdate` | Emits four arguments, not one wrapper object. |
-| `joinRoom` | Emits its result through `joinClass`; success is now commonly `{ success: true, roomId }`. |
-| `getActiveClass` and `auth` | Legacy auth usage is deprecated. Pass `api` or `authorization` headers when connecting. |
-| `error` | Current errors are generally `{ message, event }` objects instead of plain strings. |
