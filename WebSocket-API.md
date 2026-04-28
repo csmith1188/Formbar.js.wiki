@@ -9,8 +9,6 @@ Formbar uses Socket.IO. Socket authentication is handled at connection time with
 - `authorization` header: a bearer access token from `/api/v1/auth/login`, `/api/v1/auth/refresh`, or OAuth.
 - Existing browser session cookie: for Formbar's own web client.
 
-Legacy socket authentication events (`getActiveClass` with an API key, and `auth` with a token object) still exist for compatibility, but they emit a `deprecationWarning` and should be replaced with header-based authentication.
-
 # Usage in NodeJS
 
 ## Add socket.io-client library
