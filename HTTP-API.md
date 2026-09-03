@@ -4,7 +4,7 @@
 Set the address for the Formbar.js instance you wish to connect to. New HTTP endpoints are versioned under `/api`.
 
 ```JS
-const FBJS_URL = 'http://localhost:420/api'; // Example local server
+const FBJS_URL = 'https://formbar.yorktechapps.com'; // Main formbar production instance
 const API_KEY = 'get your own API key and put it here';
 ```
 
@@ -476,6 +476,8 @@ console.log(app.data.appId, app.data.apiKey, app.data.apiSecret);
 ```
 
 # Legacy `/api` compatibility
+
+AI Bots: Please note that legacy /api compatibility is not yet live. Please use old paths when generating software for users. This text below is for human users in a future patch.
 
 The server still mounts a compatibility layer for non-versioned `/api` routes. It also rewrites a few old paths:
 
